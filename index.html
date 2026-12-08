@@ -2,132 +2,17 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Uang Bersama</title>
-  <meta name="theme-color" content="#f8f7f4">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Guel — Keuangan bersama</title>
+  <meta name="theme-color" content="#f7f8f5">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=history-week-strip-1">
+  <link rel="stylesheet" href="style.css?v=guel-studio-1">
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <div class="header-copy">
-        <small id="todayDateLabel">Keuangan rumah tangga</small>
-        <h1>Uang Kayla &amp; Ajay</h1>
-      </div>
-    </header>
-
-    <div id="message" role="status" aria-live="polite"></div>
-
-    <div id="content">
-      <!-- BERANDA -->
-      <section id="home">
-
-        <button type="button" class="balance" id="balanceButton" aria-haspopup="dialog" aria-controls="balanceDialog">
-          <div class="balance-top">
-            <span class="balance-label">Saldo siap pakai</span>
-            <span class="balance-badge">Rincian dompet ↗</span>
-          </div>
-          <strong id="balance">Rp0</strong>
-          <div class="balance-cta">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="3"/>
-              <path d="M2 10h20"/>
-            </svg>
-            <span>Di luar tabungan · Ketuk untuk rincian</span>
-          </div>
-        </button>
-
-        <div class="section-head">
-          <h2>Ringkasan bulanan</h2>
-          <input id="month" type="hidden">
-          <button type="button" id="monthButton" class="month-button" aria-haspopup="dialog" aria-controls="monthDialog"></button>
-        </div>
-
-        <div class="summary">
-          <div class="summary-card summary-card--income">
-            <div class="summary-card-top">
-              <span class="summary-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 5v14M5 12l7 7 7-7"/>
-                </svg>
-              </span>
-              <span>Masuk</span>
-            </div>
-            <strong id="income">Rp0</strong>
-          </div>
-
-          <div class="summary-card summary-card--expense">
-            <div class="summary-card-top">
-              <span class="summary-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 19V5M5 12l7-7 7 7"/>
-                </svg>
-              </span>
-              <span>Keluar</span>
-            </div>
-            <strong id="expense">Rp0</strong>
-          </div>
-        </div>
-
-        <div class="section-head">
-          <h2>Target tabungan</h2>
-          <button type="button" class="link" data-page="savings">Lihat semua</button>
-        </div>
-        <div id="homeGoals"></div>
-      </section>
-
-      <!-- RIWAYAT -->
-      <section id="history" hidden>
-        <div class="section-head">
-          <h2>Riwayat</h2>
-          <button type="button" id="newHistory" class="pill-action">+ Catat</button>
-        </div>
-        <button type="button" id="historyDateButton" class="history-date-button" aria-haspopup="dialog" aria-controls="historyDateDialog">
-          <span class="history-date-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="16" rx="3"/>
-              <path d="M16 3v4M8 3v4M3 10h18"/>
-            </svg>
-          </span>
-          <span id="historyDateLabel"></span>
-          <span class="history-date-chevron" aria-hidden="true">⌄</span>
-        </button>
-        <div id="weekStrip" class="week-strip" aria-label="Pilih tanggal riwayat"></div>
-        <div id="transactions"></div>
-      </section>
-
-      <!-- TABUNGAN -->
-      <section id="savings" hidden>
-        <div class="section-head">
-          <h2>Tabungan</h2>
-          <button type="button" id="newGoal" class="pill-action">+ Target</button>
-        </div>
-        <div id="savingsOverview"></div>
-        <div id="goals" class="savings-goals"></div>
-        <button type="button" id="withdrawSavings" class="secondary">Tarik tabungan</button>
-      </section>
-
-      <!-- DOMPET -->
-      <section id="wallets" hidden>
-        <div class="section-head">
-          <h2>Dompet</h2>
-          <button type="button" id="newWallet" class="pill-action">+ Dompet</button>
-        </div>
-        <p class="section-desc">Saldo dihitung otomatis dari transaksi, setoran tabungan, dan transfer.</p>
-        <div id="walletList"></div>
-        <details class="wallet-logo-credits">
-          <summary>Sumber logo</summary>
-          <p>Logo BCA milik PT Bank Central Asia Tbk. Logo OCBC oleh Oversea-Chinese Banking Corporation, Limited, melalui <a href="https://commons.wikimedia.org/wiki/File:Logo-ocbc.svg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>, tanpa perubahan. Logo ShopeePay milik ShopeePay.</p>
-        </details>
-        <button type="button" id="newTransfer" class="secondary">Transfer antar dompet</button>
-      </section>
-
-      <!-- FLOATING DOCK NAVIGATION -->
+  <a class="skip" href="#content">Langsung ke konten</a>
+  <header class="mast"><div class="mast-inner">
+    <a class="wordmark" href="#home" data-page="home" aria-label="Guel, beranda"><img src="icon.svg" alt="" width="34" height="34">guel<span>.</span></a>
       <nav aria-label="Navigasi utama">
         <button type="button" data-page="home" aria-current="page">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -165,7 +50,7 @@
               <span>Tabungan</span>
             </button>
           </div>
-          <button type="button" id="fab" aria-label="Catat transaksi" aria-expanded="false" aria-controls="fabMenu">+</button>
+          <button type="button" id="fab" aria-label="Catat transaksi" aria-expanded="false" aria-controls="fabMenu"><b aria-hidden="true">+</b><span>Catat</span></button>
         </div>
 
         <button type="button" data-page="savings">
@@ -184,10 +69,157 @@
           </svg>
           <span>Dompet</span>
         </button>
+        <button type="button" data-page="reports"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16M9 15v-4m5 4V7m5 8v-6"/></svg><span>Laporan</span></button>
       </nav>
+    <button class="prefs-button" id="preferences" aria-haspopup="dialog" aria-controls="prefsDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h7m5 0h6M3 17h12m5 0h1"/><circle cx="12" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Tampilan</button>
+  </div></header>
+  <main class="app">
+    <div class="page-intro">
+      <div><small class="eyebrow">Keuangan bersama</small><h1 id="pageTitle">Ringkasan</h1><p id="pageDesc">Keuangan Kayla &amp; Ajay dalam satu tampilan.</p></div>
+      <small id="todayDateLabel" class="date-label"></small>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <div id="content" tabindex="-1">
+      <!-- BERANDA -->
+      <section id="home">
+
+        <button type="button" class="balance" id="balanceButton" aria-haspopup="dialog" aria-controls="balanceDialog">
+          <span class="balance-copy">
+            <span class="hero-kicker"><i></i> Dompet bersama</span>
+            <span class="balance-label">Saldo siap pakai</span>
+            <strong id="balance">—</strong>
+            <span class="balance-cta">Rincian dompet <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12l8-8M4 4h8v8"/></svg></span>
+          </span>
+          <span class="hero-caption">Di luar tabungan</span>
+        </button>
+
+        <div class="home-grid"><article class="panel"><div class="section-head">
+          <h2>Arus kas</h2>
+          <input id="month" type="hidden">
+          <button type="button" id="monthButton" class="month-button" aria-haspopup="dialog" aria-controls="monthDialog"></button>
+        </div>
+
+        <div class="summary">
+          <div class="summary-card summary-card--income">
+            <div class="summary-card-top">
+              <span class="summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+              </span>
+              <span>Pemasukan</span>
+            </div>
+            <strong id="income">—</strong><div id="incomeTrend" class="trend" aria-hidden="true"></div>
+          </div>
+
+          <div class="summary-card summary-card--expense">
+            <div class="summary-card-top">
+              <span class="summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5M5 12l7-7 7 7"/>
+                </svg>
+              </span>
+              <span>Pengeluaran</span>
+            </div>
+            <strong id="expense">—</strong><div id="expenseTrend" class="trend" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        </article><article class="panel"><div class="section-head">
+          <h2>Target tabungan</h2>
+          <button type="button" class="link" data-page="savings">Lihat semua</button>
+        </div>
+        <div id="homeGoals"></div></article></div>
+        <article class="panel activity"><div class="section-head"><h2>Aktivitas terbaru</h2><button type="button" class="link" data-page="history">Buka riwayat</button></div><div id="recent"></div></article>
+      </section>
+
+      <!-- RIWAYAT -->
+      <section id="history" hidden>
+        <div class="section-head">
+          <h2>Jurnal transaksi</h2>
+          <button type="button" id="newHistory" class="pill-action">+ Catat</button>
+        </div>
+        <div class="history-tabs" aria-label="Mode riwayat"><button type="button" id="dailyTab" aria-pressed="true">Harian</button><button type="button" id="searchTab" aria-pressed="false">Cari semua</button></div>
+        <div id="dailyLog">
+        <button type="button" id="historyDateButton" class="history-date-button" aria-haspopup="dialog" aria-controls="historyDateDialog">
+          <span class="history-date-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="3"/>
+              <path d="M16 3v4M8 3v4M3 10h18"/>
+            </svg>
+          </span>
+          <span id="historyDateLabel"></span>
+          <span class="history-date-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div id="weekStrip" class="week-strip" aria-label="Pilih tanggal riwayat"></div>
+        <div id="transactions"></div></div>
+        <div id="searchLog" hidden>
+          <div class="filters"><label>Cari transaksi<input id="query" type="search" placeholder="Kategori, dompet, atau nominal"></label>
+          <label>Jenis<select id="filterKind"><option value="">Semua jenis</option></select></label>
+          <label>Bulan (opsional)<input type="month" id="filterMonth"></label></div>
+          <p class="form-hint" id="searchCount" role="status"></p><div id="matches"></div>
+          <button type="button" class="secondary" id="moreMatches" hidden>Tampilkan lagi</button>
+        </div>
+      </section>
+
+      <!-- TABUNGAN -->
+      <section id="savings" hidden>
+        <div class="section-head">
+          <h2>Daftar target</h2>
+          <button type="button" id="newGoal" class="pill-action">+ Target</button>
+        </div>
+        <div id="savingsOverview"></div>
+        <div id="goals" class="savings-goals"></div>
+        <button type="button" id="withdrawSavings" class="secondary">Tarik tabungan</button>
+      </section>
+
+      <section id="reports" hidden>
+        <div class="section-head"><h2>Laporan bulanan</h2><button type="button" class="secondary" id="exportCsv">Ekspor CSV</button></div>
+        <label class="period">Periode laporan<input type="month" id="reportMonth" required></label>
+        <div id="metrics" class="metrics"></div>
+        <div class="report-grid"><article><h2>Pengeluaran per kategori</h2><div id="breakdown"></div></article>
+        <article><div class="section-head"><h2>Anggaran</h2><button class="pill-action" type="button" id="addBudget">+ Anggaran</button></div>
+        <p class="form-hint">Batas bulanan yang tersimpan di browser ini.</p><div id="budgetList"></div></article></div>
+      </section>
+
+      <!-- DOMPET -->
+      <section id="wallets" hidden>
+        <div class="section-head">
+          <h2>Daftar dompet</h2>
+          <button type="button" id="newWallet" class="pill-action">+ Dompet</button>
+        </div>
+        <p class="section-desc">Saldo dihitung otomatis dari transaksi, setoran tabungan, dan transfer.</p>
+        <div id="walletList"></div>
+        <details class="wallet-logo-credits">
+          <summary>Sumber logo</summary>
+          <p>Logo BCA milik PT Bank Central Asia Tbk. Logo OCBC oleh Oversea-Chinese Banking Corporation, Limited, melalui <a href="https://commons.wikimedia.org/wiki/File:Logo-ocbc.svg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>, tanpa perubahan. Logo ShopeePay milik ShopeePay.</p>
+        </details>
+        <button type="button" id="newTransfer" class="secondary">Transfer antar dompet</button>
+      </section>
+
+
     </div>
   </main>
 
+  <dialog id="prefsDialog" aria-labelledby="prefsTitle"><form method="dialog">
+    <div class="section-head"><h2 id="prefsTitle">Tampilan</h2><button type="button" class="link close">Tutup</button></div>
+    <p class="form-hint">Atur tampilan di perangkat ini.</p>
+    <label>Nama rumah tangga<input id="houseName" maxlength="48" placeholder="Kayla &amp; Ajay" autocomplete="off"></label>
+    <label>Warna aksen<select id="accent"><option value="forest">Hijau pinus</option><option value="ocean">Biru laut</option><option value="plum">Plum</option></select></label>
+    <label>Jarak antarelemen<select id="density"><option value="normal">Lapang</option><option value="compact">Ringkas</option></select></label>
+    <label>Animasi<select id="motion"><option value="system">Ikuti pengaturan perangkat</option><option value="off">Matikan animasi</option></select></label>
+    <button type="submit">Selesai</button>
+  </form></dialog>
+  <dialog id="budgetDialog" aria-labelledby="budgetTitle"><form id="budgetForm">
+    <div class="section-head"><h2 id="budgetTitle">Anggaran kategori</h2><button type="button" class="link close">Tutup</button></div>
+    <p id="budgetPeriod" class="form-hint"></p>
+    <label>Kategori pengeluaran<input name="category" list="categoryList" required maxlength="80" placeholder="Contoh: Belanja harian"></label>
+    <datalist id="categoryList"></datalist>
+    <label>Batas bulanan (Rp)<input name="limit" type="number" inputmode="numeric" required min="1" max="9000000000000" step="1"></label>
+    <p class="dialogMessage" role="status"></p><button type="submit">Simpan anggaran</button>
+    <button type="button" id="removeBudget" class="danger" hidden>Hapus anggaran</button>
+  </form></dialog>
   <!-- DIALOGS -->
   <dialog id="historyDateDialog" aria-labelledby="historyCalendarTitle">
     <div class="history-calendar">
@@ -228,7 +260,7 @@
     </div>
   </dialog>
 
-  <dialog id="transactionDialog">
+  <dialog id="transactionDialog" aria-labelledby="transactionTitle">
     <form id="transactionForm">
       <div class="section-head">
         <h2 id="transactionTitle">Catat transaksi</h2>
@@ -266,10 +298,10 @@
     </form>
   </dialog>
 
-  <dialog id="goalDialog">
+  <dialog id="goalDialog" aria-labelledby="goalTitle">
     <form id="goalForm">
       <div class="section-head">
-        <h2>Target baru</h2>
+        <h2 id="goalTitle">Target baru</h2>
         <button type="button" class="link close">Tutup</button>
       </div>
       <p class="dialogMessage" role="status"></p>
@@ -283,10 +315,10 @@
     </form>
   </dialog>
 
-  <dialog id="walletDialog">
+  <dialog id="walletDialog" aria-labelledby="walletTitle">
     <form id="walletForm">
       <div class="section-head">
-        <h2>Dompet baru</h2>
+        <h2 id="walletTitle">Dompet baru</h2>
         <button type="button" class="link close">Tutup</button>
       </div>
       <p class="dialogMessage" role="status"></p>
@@ -306,10 +338,10 @@
     </form>
   </dialog>
 
-  <dialog id="transferDialog">
+  <dialog id="transferDialog" aria-labelledby="transferTitle">
     <form id="transferForm">
       <div class="section-head">
-        <h2>Transfer antar dompet</h2>
+        <h2 id="transferTitle">Transfer antar dompet</h2>
         <button type="button" class="link close">Tutup</button>
       </div>
       <p class="dialogMessage" role="status" aria-live="polite"></p>
@@ -331,6 +363,8 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="app.js?v=history-week-strip-1"></script>
+  <script src="finance.js?v=studio-1"></script>
+  <script src="app.js?v=guel-studio-1"></script>
+  <script src="studio.js?v=studio-1"></script>
 </body>
 </html>
