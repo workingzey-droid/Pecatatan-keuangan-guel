@@ -23,7 +23,7 @@ function page(name, resetDate = true) {
     updateHistoryDate();
     render();
   }
-  for (const p of ['home', 'history', 'savings', 'wallets']) {
+  for (const p of ['home', 'history', 'savings', 'wallets', 'reports']) {
     const el = $('#' + p), active = p === name, wasHidden = el.hidden;
     el.hidden = !active;
     if (active && wasHidden) {
@@ -31,8 +31,21 @@ function page(name, resetDate = true) {
       void el.offsetWidth;
       el.classList.add('page-enter');
     }
-    document.querySelectorAll('nav [data-page]').forEach(b => b.toggleAttribute('aria-current', b.dataset.page === name));
   }
+  const copy = {
+    home: ['Ringkasan', 'Keuangan Kayla & Ajay dalam satu tampilan.'],
+    history: ['Riwayat', 'Telusuri catatan keuangan dari hari ke hari.'],
+    savings: ['Tabungan', 'Pantau dana yang terkumpul untuk setiap target.'],
+    reports: ['Laporan', 'Tinjau arus kas dan anggaran setiap bulan.'],
+    wallets: ['Dompet', 'Kelola saldo dan transfer antar dompet bersama.']
+  };
+  [$('#pageTitle').textContent, $('#pageDesc').textContent] = copy[name];
+  document.querySelectorAll('nav [data-page]').forEach(b => {
+    if (b.dataset.page === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  document.dispatchEvent(new Event('page-change'));
+  if (resetDate) window.scrollTo(0, 0);
 }
 
 function renderWeekStrip() {
@@ -61,9 +74,9 @@ function renderWeekStrip() {
 
 function renderHeaderAndWeek() {
   const now = new Date();
-  const formattedToday = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short' }).format(now);
+  const formattedToday = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
   const labelEl = $('#todayDateLabel');
-  if (labelEl) labelEl.textContent = `${formattedToday} · Rumah tangga`;
+  if (labelEl) labelEl.textContent = formattedToday;
   renderWeekStrip();
 }
 function totals(rows) {
@@ -147,7 +160,16 @@ function kindIcon(kind) {
 
 function render() {
   const all = totals(transactions);
-  const monthly = totals(transactions.filter(t => t.transaction_date.startsWith($('#month').value)));
+  const period = $('#month').value;
+  const rows = transactions.filter(t => t.transaction_date.startsWith(period));
+  const monthly = totals(rows);
+  const [year, month] = period.split('-').map(Number);
+  for (const kind of ['income', 'expense']) {
+    const days = Array(new Date(year, month, 0).getDate()).fill(0);
+    rows.filter(t => t.kind === kind).forEach(t => { days[Number(t.transaction_date.slice(-2)) - 1] += Number(t.amount); });
+    const max = Math.max(1, ...days);
+    $('#' + kind + 'Trend').innerHTML = days.map(n => `<i style="--bar:${Math.max(3, 100 * n / max)}%"></i>`).join('');
+  }
 
   $('#balance').textContent = money(all.income - all.expense - all.saving + all.withdrawal);
   $('#income').textContent = money(monthly.income);
@@ -177,9 +199,9 @@ function render() {
       </div>`
     : '';
 
-  const cards = goals.map(g => goalMarkup(g)).join('') || '<p class="empty">Belum ada target tabungan.</p>';
+  const cards = goals.map(g => goalMarkup(g)).join('') || '<p class="empty">Belum ada target tabungan.<small>Mulai dari satu hal yang ingin kalian capai.</small></p>';
   $('#goals').innerHTML = cards;
-  $('#homeGoals').innerHTML = goals.length ? goalMarkup(goals[0], true) : '<p class="empty">Belum ada target tabungan.</p>';
+  $('#homeGoals').innerHTML = goals.length ? goalMarkup(goals[0], true) : '<p class="empty">Belum ada target tabungan.<small>Mulai dari satu hal yang ingin kalian capai.</small></p>';
 
   const entries = [
     ...transactions.map(t => {
@@ -229,6 +251,10 @@ function render() {
   ];
 
   entries.sort((a, b) => b.date.localeCompare(a.date) || b.created.localeCompare(a.created));
+  $('#recent').innerHTML = entries.slice(0, 3).map(e =>
+    '<div class="recent-date">' + esc(new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(e.date + 'T12:00:00'))) + '</div>' + e.html
+  ).join('') || '<p class="empty">Belum ada aktivitas. Gunakan tombol Catat untuk transaksi pertama.</p>';
+  document.dispatchEvent(new Event('ledger-render'));
   $('#transactions').innerHTML = entries.filter(e => e.date === historyDate).map(e => e.html).join('') || '<p class="empty">Tidak ada transaksi pada tanggal ini.</p>';
 }
 
@@ -337,7 +363,7 @@ $('#weekStrip')?.addEventListener('click', e => {
   page('history', false);
 });
 
-document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => page(b.dataset.page));
+document.querySelectorAll('[data-page]').forEach(b => b.onclick = e => { e.preventDefault(); page(b.dataset.page); });
 $('#month').value = today().slice(0, 7);
 $('#month').onchange = render;
 
@@ -492,6 +518,7 @@ fab.onclick = () => {
   const opening = fabMenu.hidden;
   fabMenu.hidden = !opening;
   fab.setAttribute('aria-expanded', String(opening));
+  if (opening) fabMenu.querySelector('button').focus();
 };
 
 document.addEventListener('click', e => {
@@ -513,7 +540,7 @@ document.querySelectorAll('[data-new-kind]').forEach(b => b.onclick = () => {
 $('#withdrawSavings').onclick = () => openTransaction(null, 'saving_withdrawal');
 $('#newHistory').onclick = () => openTransaction();
 
-$('#transactions').onclick = e => {
+$('#recent').onclick = $('#transactions').onclick = e => {
   const b = e.target.closest('[data-id]');
   if (b) openTransaction(transactions.find(t => t.id === b.dataset.id));
 };
