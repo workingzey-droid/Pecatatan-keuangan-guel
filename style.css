@@ -16,7 +16,7 @@
     16px/1.48 -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
-    Arial,
+    system-ui,
     sans-serif;
   color: var(--ink);
 }
@@ -263,11 +263,11 @@ nav [aria-current="page"] {
   color: #536d59;
 }
 .page-intro h1 {
-  font-size: clamp(40px, 5.2vw, 66px);
+  font-size: clamp(38px, 4.4vw, 56px);
   line-height: 1.08;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
   margin: 6px 0 9px;
-  font-weight: 620;
+  font-weight: 500;
 }
 .page-intro p,
 .section-desc,
@@ -343,10 +343,10 @@ nav [aria-current="page"] {
   font-size: 15px;
 }
 .balance strong {
-  font-size: clamp(37px, 5vw, 66px);
+  font-size: clamp(36px, 4.8vw, 60px);
   line-height: 1.15;
-  font-weight: 540;
-  letter-spacing: -0.06em;
+  font-weight: 450;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 .balance-cta {
@@ -397,7 +397,7 @@ dialog h2 {
   font-size: clamp(19px, 2vw, 24px);
   letter-spacing: -0.045em;
   line-height: 1.2;
-  font-weight: 640;
+  font-weight: 560;
 }
 .link,
 .month-button,
@@ -483,6 +483,7 @@ dialog h2 {
   font-size: clamp(21px, 2vw, 30px);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+  font-weight: 560;
 }
 .trend {
   height: 24px;
@@ -1304,4 +1305,14 @@ button[type="submit"] {
 }
 #pageDesc {
   overflow-wrap: anywhere;
+}
+
+/* Use the Apple system face where iOS and macOS provide it. */
+.balance strong,
+.summary-card strong,
+.metrics strong,
+.row-amount,
+.wallet-card .rowhead > strong,
+.balance-wallet-row > strong {
+  font-variant-numeric: tabular-nums;
 }
