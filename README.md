@@ -2,7 +2,7 @@
 
 Aplikasi web pencatatan keuangan rumah tangga dengan antarmuka berbahasa Indonesia, Rupiah, dan Supabase.
 
-- **Beranda** menampilkan saldo siap pakai, arus kas harian dalam bulan yang dipilih, target pertama, dan tiga aktivitas terbaru.
+- **Beranda** menampilkan saldo siap pakai, arus kas harian dalam bulan yang dipilih, target pertama, dan empat aktivitas terbaru.
 - **Riwayat** menyediakan jurnal harian dan pencarian seluruh transaksi. Filter berdasarkan jenis, bulan, kategori, nama dompet, atau nominal.
 - **Tabungan & Dompet** mendukung target, setoran, penarikan, dan transfer.
 - **Laporan** menampilkan pemasukan, pengeluaran, selisih, tabungan bersih, komposisi kategori, batas anggaran, dan unduhan CSV untuk bulan terpilih. Transfer tidak menambah pemasukan atau pengeluaran.
@@ -19,6 +19,10 @@ Transaksi, target tabungan, dompet, dan transfer tetap memakai Supabase. Anggara
 Jalankan `python3 -m http.server 8000` dari direktori proyek, kemudian buka `http://localhost:8000`. Konfigurasi layanan dan skema awal ada di [panduan](PANDUAN.md).
 
 Uji perhitungan dan format CSV dengan `node --test tests/*.test.js`. Untuk uji browser, siapkan Playwright beserta Chromium, jalankan server, lalu jalankan `node tests/browser.cjs`. Uji browser mengganti koneksi Supabase dengan data contoh sehingga tidak menulis ke database asli.
+
+## Tipografi
+
+Guel memuat DM Sans, Instrument Serif Italic, dan Manrope langsung dari [aset font](assets/fonts). Lisensi dan hak cipta tercantum di [SIL Open Font License](assets/fonts/OFL.txt).
 
 ## Pratinjau
 
