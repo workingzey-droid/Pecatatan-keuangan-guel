@@ -24,6 +24,10 @@ Uji perhitungan dan format CSV dengan `node --test tests/*.test.js`. Untuk uji b
 
 Guel memuat DM Sans, Instrument Serif Italic, dan Manrope langsung dari [aset font](assets/fonts). Lisensi dan hak cipta tercantum di [SIL Open Font License](assets/fonts/OFL.txt).
 
+## Ikon
+
+Navigasi dan kontrol memakai [Lucide](https://lucide.dev/) 1.8.0. Ikon yang digunakan tersedia di [sprite SVG lokal](assets/lucide.svg) dan mengikuti [lisensi Lucide dan Feather](assets/lucide-LICENSE.txt). Ikon aplikasi menggunakan Origami.
+
 ## Pratinjau
 
 [Desktop](docs/desktop.webp) · [Mobile](docs/mobile.webp). Angka dalam gambar berasal dari data contoh.

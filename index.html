@@ -6,62 +6,40 @@
   <title>Guel — Keuangan bersama</title>
   <meta name="theme-color" content="#f7f8f5">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/dm-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=guel-type-4">
+  <link rel="stylesheet" href="style.css?v=guel-photo-5">
 </head>
 <body>
-  <svg class="icon-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3zm1-2v4m10-4v4M3 10h18"/></symbol>
-    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 7h16l-4-4m4 14H4l4 4"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
-    <symbol id="i-cash" viewBox="0 0 24 24"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6 12h.01M18 12h.01"/></symbol>
-    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 9V7H5a2 2 0 0 1 0-4h13v4M3 5v13q0 3 3 3h14v-5m1-5h-5a2.5 2.5 0 0 0 0 5h5z"/></symbol>
-    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M2 8l10-5 10 5M4 9h16M6 12v6m6-6v6m6-6v6M3 21h18"/></symbol>
-    <symbol id="i-target" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5m0 5 8-8m-3 3V3l2 2 2 2z"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
-    <symbol id="i-withdraw" viewBox="0 0 24 24"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 15V3m-5 5 5-5 5 5"/></symbol>
-  </svg>
   <a class="skip" href="#content">Langsung ke konten</a>
   <header class="mast"><div class="mast-inner">
-    <a class="wordmark" href="#home" data-page="home" aria-label="Guel, beranda"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="currentColor"/><path fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" d="M11 28c6 0 9-13 15-13h10M11 33c8 0 11-13 17-13h8M13 37c8-1 11-12 17-12h5M12 22c5-1 7-12 14-12h7"/></svg>guel<span>.</span></a>
+    <a class="wordmark" href="#home" data-page="home" aria-label="Guel, beranda"><svg class="glyph brand-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#origami"/></svg>guel<span>.</span></a>
       <nav aria-label="Navigasi utama">
         <button type="button" data-page="home" aria-current="page">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-            <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          </svg>
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#layout-grid"/></svg>
           <span>Beranda</span>
         </button>
 
         <button type="button" data-page="history">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/>
-            <path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>
-          </svg>
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#history"/></svg>
           <span>Riwayat</span>
         </button>
 
         <div class="fab-wrap">
-          <button type="button" id="fab" aria-label="Catat transaksi" aria-expanded="false" aria-controls="fabMenu"><svg class="add-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#icon-add"/></svg><span>Catat</span></button>
+          <button type="button" id="fab" aria-label="Catat transaksi" aria-expanded="false" aria-controls="fabMenu"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#plus"/></svg><span>Catat</span></button>
           <div id="fabMenu" class="fab-menu" role="group" aria-label="Jenis catatan" inert>
             <button type="button" data-new-kind="income" aria-label="Pemasukan">
-              <span class="fab-icon fab-icon--income" aria-hidden="true"><svg class="add-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#icon-add"/></svg></span>
+              <span class="fab-icon fab-icon--income" aria-hidden="true"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#plus"/></svg></span>
               <span>Pemasukan</span>
             </button>
             <button type="button" data-new-kind="expense" aria-label="Pengeluaran">
-              <span class="fab-icon fab-icon--expense" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span>
+              <span class="fab-icon fab-icon--expense" aria-hidden="true"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#minus"/></svg></span>
               <span>Pengeluaran</span>
             </button>
             <button type="button" data-new-kind="saving" aria-label="Tabungan">
               <span class="fab-icon fab-icon--saving" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="8"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
+                <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#coins"/></svg>
               </span>
               <span>Tabungan</span>
             </button>
@@ -69,29 +47,22 @@
         </div>
 
         <button type="button" data-page="savings">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/>
-            <path d="M16 10h.01"/>
-            <path d="M2 8v1a2 2 0 0 0 2 2h1"/>
-          </svg>
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#coins"/></svg>
           <span>Tabungan</span>
         </button>
 
         <button type="button" data-page="wallets">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
-            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
-          </svg>
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#wallet-cards"/></svg>
           <span>Dompet</span>
         </button>
-        <button type="button" data-page="reports"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16M9 15v-4m5 4V7m5 8v-6"/></svg><span>Laporan</span></button>
+        <button type="button" data-page="reports"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chart-pie"/></svg><span>Laporan</span></button>
       </nav>
-    <button class="prefs-button" id="preferences" aria-haspopup="dialog" aria-controls="prefsDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h7m5 0h6M3 17h12m5 0h1"/><circle cx="12" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Tampilan</button>
+    <button class="prefs-button" id="preferences" aria-haspopup="dialog" aria-controls="prefsDialog"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#sliders-horizontal"/></svg>Tampilan</button>
   </div></header>
   <main class="app">
     <div class="page-intro">
       <div class="title-copy"><h1 id="pageTitle" aria-live="polite">Ringkasan</h1><p id="pageDesc">Kayla &amp; Ajay</p></div>
-      <small class="date-label"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-calendar"/></svg><span id="todayDateLabel"></span></small>
+      <small class="date-label"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#calendar-days"/></svg><span id="todayDateLabel"></span></small>
     </div>
     <div id="message" role="status" aria-live="polite"></div>
 
@@ -100,28 +71,26 @@
       <section id="home">
 
         <button type="button" class="balance" id="balanceButton" aria-haspopup="dialog" aria-controls="balanceDialog">
-          <svg class="scene" aria-hidden="true" viewBox="0 0 800 280" preserveAspectRatio="xMaxYMid slice"><use href="assets/horizon.svg#landscape"/></svg>
+          <img class="hero-photo" src="assets/hero.webp" alt="" width="1536" height="865" fetchpriority="high">
           <span class="balance-copy">
             <span class="balance-label">Saldo siap pakai</span>
             <strong id="balance">—</strong>
             <span class="hero-caption">Di luar tabungan</span>
-            <span class="balance-cta">Rincian dompet <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12l8-8M4 4h8v8"/></svg></span>
+            <span class="balance-cta">Rincian dompet <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#arrow-up-right"/></svg></span>
           </span>
         </button>
 
         <div class="home-grid"><article class="panel"><div class="section-head">
           <h2>Arus kas</h2>
           <input id="month" type="hidden">
-          <button type="button" id="monthButton" class="month-button" aria-haspopup="dialog" aria-controls="monthDialog"></button>
+          <button type="button" id="monthButton" class="month-button" aria-haspopup="dialog" aria-controls="monthDialog"><span id="monthLabel"></span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chevron-down"/></svg></button>
         </div>
 
         <div class="summary">
           <div class="summary-card summary-card--income">
             <div class="summary-card-top">
               <span class="summary-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 5v14M5 12l7 7 7-7"/>
-                </svg>
+                <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#arrow-down-left"/></svg>
               </span>
               <span>Pemasukan</span>
             </div>
@@ -131,9 +100,7 @@
           <div class="summary-card summary-card--expense">
             <div class="summary-card-top">
               <span class="summary-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 19V5M5 12l7-7 7 7"/>
-                </svg>
+                <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#arrow-up-right"/></svg>
               </span>
               <span>Pengeluaran</span>
             </div>
@@ -154,19 +121,16 @@
       <section id="history" hidden>
         <div class="section-head">
           <h2>Jurnal transaksi</h2>
-          <button type="button" id="newHistory" class="pill-action"><svg class="add-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#icon-add"/></svg> Catat</button>
+          <button type="button" id="newHistory" class="pill-action"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#plus"/></svg> Catat</button>
         </div>
         <div class="history-tabs" aria-label="Mode riwayat"><button type="button" id="dailyTab" aria-pressed="true">Harian</button><button type="button" id="searchTab" aria-pressed="false">Cari semua</button></div>
         <div id="dailyLog">
         <button type="button" id="historyDateButton" class="history-date-button" aria-haspopup="dialog" aria-controls="historyDateDialog">
           <span class="history-date-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="16" rx="3"/>
-              <path d="M16 3v4M8 3v4M3 10h18"/>
-            </svg>
+            <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#calendar-days"/></svg>
           </span>
           <span id="historyDateLabel"></span>
-          <span class="history-date-chevron" aria-hidden="true"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-chevron"/></svg></span>
+          <span class="history-date-chevron" aria-hidden="true"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chevron-down"/></svg></span>
         </button>
         <div id="weekStrip" class="week-strip" aria-label="Pilih tanggal riwayat"></div>
         <p class="ledger-summary" id="ledgerSummary"></p>
@@ -184,22 +148,22 @@
       <section id="savings" hidden>
         <div class="section-head">
           <h2>Daftar target</h2>
-          <button type="button" id="newGoal" class="pill-action"><svg class="add-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#icon-add"/></svg> Target</button>
+          <button type="button" id="newGoal" class="pill-action"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#plus"/></svg> Target</button>
         </div>
         <div id="savingsOverview"></div>
         <div id="goals" class="savings-goals"></div>
         <div class="inline-actions">
-          <button type="button" id="depositSavings" class="secondary" data-new-kind="saving"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-download"/></svg>Setor tabungan</button>
-          <button type="button" id="withdrawSavings" class="secondary"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-withdraw"/></svg>Tarik tabungan</button>
+          <button type="button" id="depositSavings" class="secondary" data-new-kind="saving"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#arrow-down-to-line"/></svg>Setor tabungan</button>
+          <button type="button" id="withdrawSavings" class="secondary"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#arrow-up-from-line"/></svg>Tarik tabungan</button>
         </div>
       </section>
 
       <section id="reports" hidden>
-        <div class="section-head"><h2>Laporan bulanan</h2><button type="button" class="secondary" id="exportCsv"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-download"/></svg>Ekspor CSV</button></div>
+        <div class="section-head"><h2>Laporan bulanan</h2><button type="button" class="secondary" id="exportCsv"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#download"/></svg>Ekspor CSV</button></div>
         <label class="period">Periode laporan<input type="month" id="reportMonth" required></label>
         <div id="metrics" class="metrics"></div>
         <div class="report-grid"><article><h2>Pengeluaran per kategori</h2><div id="spendBar" aria-hidden="true"></div><div id="breakdown"></div></article>
-        <article><div class="section-head"><h2>Anggaran</h2><button class="pill-action" type="button" id="addBudget"><svg class="add-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#icon-add"/></svg> Anggaran</button></div>
+        <article><div class="section-head"><h2>Anggaran</h2><button class="pill-action" type="button" id="addBudget"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#plus"/></svg> Anggaran</button></div>
         <p class="form-hint">Batas bulanan yang tersimpan di browser ini.</p><div id="budgetList"></div></article></div>
       </section>
 
@@ -207,15 +171,11 @@
       <section id="wallets" hidden>
         <div class="section-head">
           <h2>Daftar dompet</h2>
-          <button type="button" id="newWallet" class="pill-action"><svg class="add-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#icon-add"/></svg> Dompet</button>
+          <button type="button" id="newWallet" class="pill-action"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#plus"/></svg> Dompet</button>
         </div>
         <div class="wallet-totals"><div><span>Saldo siap pakai</span><strong id="walletCash">—</strong></div><div><span>Tabungan</span><strong id="walletSaved">—</strong></div></div>
         <div id="walletList"></div>
-        <button type="button" id="newTransfer" class="secondary"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-transfer"/></svg>Transfer antardompet</button>
-        <details class="wallet-logo-credits">
-          <summary>Sumber logo</summary>
-          <p>Logo BCA milik PT Bank Central Asia Tbk. Logo OCBC oleh Oversea-Chinese Banking Corporation, Limited, melalui <a href="https://commons.wikimedia.org/wiki/File:Logo-ocbc.svg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>, tanpa perubahan. Logo ShopeePay milik ShopeePay.</p>
-        </details>
+        <button type="button" id="newTransfer" class="secondary"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#arrow-right-left"/></svg>Transfer antardompet</button>
       </section>
 
 
@@ -223,7 +183,7 @@
   </main>
 
   <dialog id="prefsDialog" aria-labelledby="prefsTitle"><form method="dialog">
-    <div class="section-head"><h2 id="prefsTitle">Tampilan</h2><button type="button" class="link close" aria-label="Tutup"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+    <div class="section-head"><h2 id="prefsTitle">Tampilan</h2><button type="button" class="link close" aria-label="Tutup"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#x"/></svg></button></div>
     <p class="form-hint">Atur tampilan di perangkat ini.</p>
     <label>Nama rumah tangga<input id="houseName" maxlength="48" placeholder="Kayla &amp; Ajay" autocomplete="off"></label>
     <label>Warna aksen<span class="accent-picker"><i aria-hidden="true"></i><select id="accent"><option value="forest">Hijau pinus</option><option value="ocean">Biru laut</option><option value="plum">Plum</option></select></span></label>
@@ -232,7 +192,7 @@
     <button type="submit">Selesai</button>
   </form></dialog>
   <dialog id="budgetDialog" aria-labelledby="budgetTitle"><form id="budgetForm">
-    <div class="section-head"><h2 id="budgetTitle">Anggaran kategori</h2><button type="button" class="link close" aria-label="Tutup"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+    <div class="section-head"><h2 id="budgetTitle">Anggaran kategori</h2><button type="button" class="link close" aria-label="Tutup"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#x"/></svg></button></div>
     <p id="budgetPeriod" class="form-hint"></p>
     <label>Kategori pengeluaran<input name="category" list="categoryList" required maxlength="80" placeholder="Contoh: Belanja harian"></label>
     <datalist id="categoryList"></datalist>
@@ -244,9 +204,9 @@
   <dialog id="historyDateDialog" aria-labelledby="historyCalendarTitle">
     <div class="history-calendar">
       <div class="history-calendar-head">
-        <button type="button" id="historyPrevMonth" aria-label="Bulan sebelumnya">&#8249;</button>
+        <button type="button" id="historyPrevMonth" aria-label="Bulan sebelumnya"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chevron-left"/></svg></button>
         <h2 id="historyCalendarTitle"></h2>
-        <button type="button" id="historyNextMonth" aria-label="Bulan berikutnya">&#8250;</button>
+        <button type="button" id="historyNextMonth" aria-label="Bulan berikutnya"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chevron-right"/></svg></button>
       </div>
       <div class="history-weekdays" aria-hidden="true">
         <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
@@ -271,9 +231,9 @@
   <dialog id="monthDialog" aria-labelledby="monthTitle">
     <div class="month-picker">
       <div class="month-picker-head">
-        <button type="button" id="prevYear" aria-label="Tahun sebelumnya">&#8249;</button>
+        <button type="button" id="prevYear" aria-label="Tahun sebelumnya"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chevron-left"/></svg></button>
         <h2 id="monthTitle"></h2>
-        <button type="button" id="nextYear" aria-label="Tahun berikutnya">&#8250;</button>
+        <button type="button" id="nextYear" aria-label="Tahun berikutnya"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#chevron-right"/></svg></button>
       </div>
       <div id="monthGrid" class="month-grid"></div>
       <button type="button" id="monthClose" class="month-close">Tutup</button>
@@ -284,7 +244,7 @@
     <form id="transactionForm">
       <div class="section-head">
         <h2 id="transactionTitle">Catat transaksi</h2>
-        <button type="button" class="link close" aria-label="Tutup"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        <button type="button" class="link close" aria-label="Tutup"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#x"/></svg></button>
       </div>
       <p class="dialogMessage" role="status"></p>
       <label>Jenis
@@ -323,7 +283,7 @@
     <form id="goalForm">
       <div class="section-head">
         <h2 id="goalTitle">Target baru</h2>
-        <button type="button" class="link close" aria-label="Tutup"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        <button type="button" class="link close" aria-label="Tutup"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#x"/></svg></button>
       </div>
       <p class="dialogMessage" role="status"></p>
       <label>Nama target
@@ -340,7 +300,7 @@
     <form id="walletForm">
       <div class="section-head">
         <h2 id="walletTitle">Dompet baru</h2>
-        <button type="button" class="link close" aria-label="Tutup"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        <button type="button" class="link close" aria-label="Tutup"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#x"/></svg></button>
       </div>
       <p class="dialogMessage" role="status"></p>
       <label>Nama dompet
@@ -363,7 +323,7 @@
     <form id="transferForm">
       <div class="section-head">
         <h2 id="transferTitle">Transfer antardompet</h2>
-        <button type="button" class="link close" aria-label="Tutup"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        <button type="button" class="link close" aria-label="Tutup"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg#x"/></svg></button>
       </div>
       <p class="dialogMessage" role="status" aria-live="polite"></p>
       <label>Dompet asal
@@ -385,7 +345,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="finance.js?v=studio-1"></script>
-  <script src="app.js?v=guel-horizon-3"></script>
+  <script src="app.js?v=guel-photo-5"></script>
   <script src="studio.js?v=guel-horizon-3"></script>
 </body>
 </html>

@@ -99,7 +99,20 @@ const assert = require("node:assert/strict");
   assert.equal(await p.locator(".week-day[data-has-entries=true]").count(), 1);
   assert.match(await p.locator("#walletCash").textContent(), /6.720.000/);
   assert.match(await p.locator(".category-row small").textContent(), /100%/);
-  assert.ok(await p.locator(".scene use").evaluate(el => el.getBBox().width > 0));
+  assert.ok(await p.locator("#balanceButton .hero-photo").evaluate(image =>
+    image.complete && image.naturalWidth > 0 && getComputedStyle(image).objectFit === "cover",
+  ));
+  assert.equal(await p.locator(".brand-mark use").getAttribute("href"), "assets/lucide.svg#origami");
+  const assertIcons = async () => {
+    const broken = await p.locator("svg.glyph:visible").evaluateAll(icons =>
+      icons.filter(icon => {
+        const ref = icon.querySelector("use");
+        return !ref?.getAttribute("href").startsWith("assets/lucide.svg#") ||
+          ref.getBBox().width === 0;
+      }).map(icon => icon.outerHTML),
+    );
+    assert.deepEqual(broken, []);
+  };
   if (process.env.PREVIEW_DIR)
     await p.screenshot({ path: process.env.PREVIEW_DIR + "/desktop.png" });
   const nav = async (name) =>
@@ -108,6 +121,7 @@ const assert = require("node:assert/strict");
     await p.setViewportSize({ width, height: 850 });
     for (const page of ["home", "history", "savings", "wallets", "reports"]) {
       await nav(page);
+      if (width === 390) await assertIcons();
       const overflow = await p.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
       );
@@ -135,10 +149,11 @@ const assert = require("node:assert/strict");
     return Math.abs(x - dock.querySelector("[aria-current=page]").offsetLeft) < 1;
   });
   assert.ok(await p.locator(".add-icon use").evaluateAll(
-    els => els.length >= 6 && els.every(el => el.getAttribute("href") === "#icon-add"),
+    els => els.length >= 6 && els.every(el => el.getAttribute("href") === "assets/lucide.svg#plus"),
   ));
   assert.equal(await p.locator("#wallets").evaluate(el => getComputedStyle(el).animationName), "arrive");
   await fab.click();
+  await assertIcons();
   assert.equal(await menu.evaluate(el => el.inert), false);
   assert.equal(await p.locator(":focus").getAttribute("data-new-kind"), "income");
   await p.keyboard.press("Escape");
@@ -191,6 +206,7 @@ const assert = require("node:assert/strict");
   await p.keyboard.press("Escape");
   await p.locator("#dailyTab").click();
   await p.locator("#historyDateButton").click();
+  await assertIcons();
   await p.locator("#historyToday").click();
   await nav("wallets");
   await p.locator("#newTransfer").click();
@@ -209,8 +225,17 @@ const assert = require("node:assert/strict");
   await p.keyboard.press("Escape");
   await nav("home");
   await p.locator("#monthButton").click();
+  await assertIcons();
   await p.locator("#monthGrid button").first().click();
+  assert.equal(await p.locator("#monthButton use").getAttribute("href"), "assets/lucide.svg#chevron-down");
   await p.locator("#balanceButton").click();
+  await assertIcons();
+  for (const selector of ["#walletList", "#balanceWalletList"]) {
+    const links = await p.locator(selector + " .wallet-icon use").evaluateAll(
+      icons => icons.map(icon => icon.getAttribute("href").split("#")[1]),
+    );
+    assert.deepEqual(links.slice(0, 2), ["landmark", "banknote"]);
+  }
   await p.locator("#balanceClose").click();
   await p.setViewportSize({ width: 390, height: 844 });
   await p.locator("#fab").click();
