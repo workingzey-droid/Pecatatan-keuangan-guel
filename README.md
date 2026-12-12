@@ -20,6 +20,10 @@ Jalankan `python3 -m http.server 8000` dari direktori proyek, kemudian buka `htt
 
 Uji perhitungan dan format CSV dengan `node --test tests/*.test.js`. Untuk uji browser, siapkan Playwright beserta Chromium, jalankan server, lalu jalankan `node tests/browser.cjs`. Uji browser mengganti koneksi Supabase dengan data contoh sehingga tidak menulis ke database asli.
 
+## Tipografi
+
+Guel memuat DM Sans, Instrument Serif Italic, dan Manrope langsung dari [aset font](assets/fonts). Lisensi dan hak cipta tercantum di [SIL Open Font License](assets/fonts/OFL.txt).
+
 ## Pratinjau
 
 [Desktop](docs/desktop.webp) · [Mobile](docs/mobile.webp). Angka dalam gambar berasal dari data contoh.

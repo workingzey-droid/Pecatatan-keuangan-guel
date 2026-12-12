@@ -79,6 +79,18 @@ const assert = require("node:assert/strict");
   );
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:8000");
   await p.waitForSelector("#incomeTrend i");
+  const fonts = await p.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts, face =>
+      [face.family.replaceAll('"', ""), face.weight, face.style, face.status].join(" "),
+    ).sort();
+  });
+  assert.deepEqual(fonts, [
+    "DM Sans 700 normal loaded",
+    "Instrument Serif 400 italic loaded",
+    "Manrope 400 normal loaded",
+    "Manrope 600 normal loaded",
+  ]);
   await p.waitForTimeout(650);
   assert.equal(await p.locator("#content").getAttribute("aria-busy"), "false");
   assert.match(await p.locator("#netAmount").innerText(), /7.220.000/);
