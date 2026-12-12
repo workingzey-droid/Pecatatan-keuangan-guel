@@ -26,7 +26,7 @@ function notice(text) {
   }
 }
 
-const glyph = name => `<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-${name}"/></svg>`;
+const glyph = name => `<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="assets/lucide.svg#${name}"/></svg>`;
 const dayLabel = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 const formatDay = value => dayLabel.format(new Date(value + 'T12:00:00'));
 
@@ -131,7 +131,7 @@ function goalMarkup(g, home = false) {
   const saved = goalSaved(g), target = Number(g.target);
   const pct = target > 0 ? Math.round(saved / target * 100) : 0;
   const progress = Math.max(0, Math.min(100, pct));
-  const iconSvg = `<span class="goal-icon">${glyph('target')}</span>`;
+  const iconSvg = `<span class="goal-icon">${glyph('goal')}</span>`;
   if (home) {
     return `<div class="goal-card">
       <div class="goal-ring" role="progressbar" aria-label="Progres ${esc(g.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
@@ -173,16 +173,10 @@ function goalMarkup(g, home = false) {
 }
 
 function kindIcon(kind) {
-  if (kind === 'income') {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>`;
-  }
-  if (kind === 'expense') {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
-  }
-  if (kind === 'transfer') {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>`;
-  }
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`;
+  if (kind === 'income') return glyph('arrow-down-left');
+  if (kind === 'expense') return glyph('arrow-up-right');
+  if (kind === 'transfer') return glyph('arrow-right-left');
+  return glyph(kind === 'saving_withdrawal' ? 'hand-coins' : 'coins');
 }
 
 function transactionRow(t, withDate = false) {
@@ -304,20 +298,18 @@ function walletBalance(name) {
   );
 }
 
-function walletLogo(name) {
-  const n = name.trim().toLowerCase();
-  const brand = /\bocbc\b/.test(n) ? 'ocbc' : /\bbca\b/.test(n) ? 'bca' : /\b(?:shopee[\s-]*pay|spay)\b/.test(n) ? 'shopeepay' : null;
-  return brand ? `<img class="wallet-logo" src="logos/${brand}.svg" alt="" loading="lazy">` : '';
+function walletIcon(w) {
+  const icons = { cash: 'banknote', bank: 'landmark', ewallet: 'smartphone', other: 'wallet' };
+  const icon = Finance.norm(w.name) === 'tabungan' ? 'coins' : icons[w.kind] || 'wallet';
+  return `<span class="wallet-icon">${glyph(icon)}</span>`;
 }
 
 function renderWallets() {
   const labels = { cash: 'Uang tunai', bank: 'Rekening bank', ewallet: 'E-wallet', other: 'Lainnya' };
   $('#walletList').innerHTML = allWallets().map(w => {
     const isSaving = Finance.norm(w.name) === 'tabungan';
-    const type = isSaving ? 'target' : ['bank', 'cash'].includes(w.kind) ? w.kind : 'wallet';
-    const image = walletLogo(w.name) || `<span class="wallet-icon">${glyph(type)}</span>`;
     return `<article class="wallet-card">
-      <div class="wallet-identity">${image}<div><strong>${esc(w.name)}</strong>
+      <div class="wallet-identity">${walletIcon(w)}<div><strong>${esc(w.name)}</strong>
       <p>${isSaving ? 'Dana tersimpan' : labels[w.kind] || 'Lainnya'}</p></div></div>
       <strong>${money(walletBalance(w.name))}</strong>
     </article>`;
@@ -328,7 +320,7 @@ $('#balanceButton').onclick = () => {
   const entries = allWallets().filter(w => w.name.trim().toLowerCase() !== 'tabungan');
   $('#balanceWalletList').innerHTML = entries.map(w =>
     `<div class="balance-wallet-row">
-      <span class="wallet-identity">${walletLogo(w.name)}<span>${esc(w.name)}</span></span>
+      <span class="wallet-identity">${walletIcon(w)}<span>${esc(w.name)}</span></span>
       <strong>${money(walletBalance(w.name))}</strong>
     </div>`
   ).join('') || '<p class="balance-empty">Belum ada dompet.</p>';
@@ -389,7 +381,7 @@ let monthYear;
 
 function updateMonthButton() {
   const [y, m] = $('#month').value.split('-');
-  $('#monthButton').textContent = monthNames[Number(m) - 1] + ' ' + y;
+  $('#monthLabel').textContent = monthNames[Number(m) - 1] + ' ' + y;
 }
 
 function showMonths() {
