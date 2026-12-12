@@ -1,7 +1,9 @@
 /* global supabase */
 const client = supabase.createClient('https://drdacuwizhrrfqxwkwiu.supabase.co', 'sb_publishable_kA7stlDHnVRNRE-kPjKaHg_1l6C1NPg');
 const $ = s => document.querySelector(s);
-const money = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const money = n => currency.format(n);
+const moneyWidth = n => money(n).length > 13 ? 'wide' : '';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const household = '51f577b1-cdec-45e2-bf5d-a7985fbd0f78';
@@ -9,38 +11,62 @@ const household = '51f577b1-cdec-45e2-bf5d-a7985fbd0f78';
 let transactions = [], goals = [], wallets = [], transfers = [];
 let editing = null, pendingId = null, walletPendingId = null, transferPendingId = null, loading = false;
 
+let noticeTimeout, lastSnapshot;
 function notice(text) {
-  $('#message').textContent = text;
-  const dialog = document.querySelector('dialog[open] .dialogMessage');
+  const message = $('#message');
+  const dialog = $('dialog[open] .dialogMessage');
+  clearTimeout(noticeTimeout);
+  message.textContent = dialog ? '' : text;
   if (dialog) dialog.textContent = text;
+  if (!dialog && / (tersimpan|dihapus)\b/.test(text)) {
+    message.classList.add('success');
+    noticeTimeout = setTimeout(() => { message.textContent = ''; }, 3200);
+  } else {
+    message.classList.remove('success');
+  }
 }
+
+const glyph = name => `<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#i-${name}"/></svg>`;
+const dayLabel = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+const formatDay = value => dayLabel.format(new Date(value + 'T12:00:00'));
 
 let historyDate = today(), historyCalendarYear, historyCalendarMonth;
 
+const pageButtons = [...document.querySelectorAll('nav [data-page]')];
+const dock = pageButtons[0].closest('nav');
+let currentPage = 'home';
+
 function page(name, resetDate = true) {
+  const target = pageButtons.find(b => b.dataset.page === name);
+  if (!target) return;
+  const changed = currentPage !== name;
   if (name === 'history' && resetDate) {
     historyDate = today();
     updateHistoryDate();
     render();
   }
-  for (const p of ['home', 'history', 'savings', 'wallets', 'reports']) {
-    const el = $('#' + p), active = p === name, wasHidden = el.hidden;
-    el.hidden = !active;
-    if (active && wasHidden) {
-      el.classList.remove('page-enter');
-      void el.offsetWidth;
-      el.classList.add('page-enter');
-    }
+  if (changed) {
+    const previous = pageButtons.findIndex(b => b.dataset.page === currentPage);
+    const next = pageButtons.indexOf(target);
+    const section = $('#' + name);
+    $('#' + currentPage).hidden = true;
+    section.dataset.enter = next > previous ? 'forward' : 'back';
+    section.hidden = false;
+    // Use alternating names so each navigation restarts the title transition.
+    const intro = $('.title-copy');
+    intro.dataset.phase = intro.dataset.phase === 'a' ? 'b' : 'a';
+    dock.style.setProperty('--dock-index', [...dock.children].indexOf(target));
+    currentPage = name;
   }
   const copy = {
-    home: ['Ringkasan', 'Keuangan Kayla & Ajay dalam satu tampilan.'],
-    history: ['Riwayat', 'Telusuri catatan keuangan dari hari ke hari.'],
-    savings: ['Tabungan', 'Pantau dana yang terkumpul untuk setiap target.'],
-    reports: ['Laporan', 'Tinjau arus kas dan anggaran setiap bulan.'],
-    wallets: ['Dompet', 'Kelola saldo dan transfer antar dompet bersama.']
+    home: ['Ringkasan', 'Kayla & Ajay'],
+    history: ['Riwayat', 'Transaksi harian dan pencarian'],
+    savings: ['Tabungan', 'Progres semua target'],
+    reports: ['Laporan', 'Arus kas dan anggaran'],
+    wallets: ['Dompet', 'Saldo dan transfer antardompet']
   };
   [$('#pageTitle').textContent, $('#pageDesc').textContent] = copy[name];
-  document.querySelectorAll('nav [data-page]').forEach(b => {
+  pageButtons.forEach(b => {
     if (b.dataset.page === name) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
@@ -58,18 +84,23 @@ function renderWeekStrip() {
   startOfWeek.setDate(selectedDate.getDate() - selectedDate.getDay());
 
   const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const dates = new Set([...transactions.map(t => t.transaction_date), ...transfers.map(t => t.transfer_date)]);
   let html = '';
   for (let i = 0; i < 7; i++) {
     const d = new Date(startOfWeek);
     d.setDate(startOfWeek.getDate() + i);
     const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const isSelected = iso === historyDate;
-    html += `<button type="button" class="week-day${isSelected ? ' is-selected' : ''}" data-week-date="${iso}" aria-label="Pilih ${dayNames[i]} ${d.getDate()}" aria-pressed="${isSelected}">
+    html += `<button type="button" class="week-day${isSelected ? ' is-selected' : ''}" data-week-date="${iso}" data-has-entries="${dates.has(iso)}" aria-label="${formatDay(iso)}${dates.has(iso) ? ', ada transaksi' : ''}" aria-pressed="${isSelected}">
       <span class="week-day-name">${dayNames[i]}</span>
       <span class="week-day-num">${d.getDate()}</span>
     </button>`;
   }
-  strip.innerHTML = html;
+  if (strip.innerHTML !== html) {
+    const focused = strip.contains(document.activeElement) && document.activeElement.dataset.weekDate;
+    strip.innerHTML = html;
+    if (focused) strip.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
 }
 
 function renderHeaderAndWeek() {
@@ -100,24 +131,20 @@ function goalMarkup(g, home = false) {
   const saved = goalSaved(g), target = Number(g.target);
   const pct = target > 0 ? Math.round(saved / target * 100) : 0;
   const progress = Math.max(0, Math.min(100, pct));
-  const iconSvg = `<span class="goal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-.8-1.5-1.2-3-1.2-1.7 0-2.8.8-2.8 2s1.1 1.8 2.8 2.1 2.8.9 2.8 2.1-1.1 2-2.8 2c-1.5 0-2.5-.4-3-1.2M12 6.7v10.6"/></svg></span>`;
-
+  const iconSvg = `<span class="goal-icon">${glyph('target')}</span>`;
   if (home) {
     return `<div class="goal-card">
-      <div class="goal-card-head">
-        ${iconSvg}
-        <div class="goal-detail">
-          <strong>${esc(g.name)}</strong>
-          <span>Target ${money(target)}</span>
-        </div>
-        <strong class="goal-percent">${pct}%</strong>
+      <div class="goal-ring" role="progressbar" aria-label="Progres ${esc(g.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="43"/>
+          <circle cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${progress} 100" transform="rotate(-90 50 50)"/>
+        </svg>
+        <strong>${pct}%</strong>
       </div>
-      <div class="goal-card-amount">
-        <strong>${money(saved)}</strong>
-        <span>terkumpul</span>
-      </div>
-      <div class="progress" role="progressbar" aria-label="Progres ${esc(g.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
-        <i style="width:${progress}%"></i>
+      <div class="goal-detail">
+        <strong>${esc(g.name)}</strong>
+        <span class="goal-amount">${money(saved)}</span>
+        <span>dari ${money(target)}</span>
       </div>
     </div>`;
   }
@@ -158,6 +185,23 @@ function kindIcon(kind) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`;
 }
 
+function transactionRow(t, withDate = false) {
+  const transfer = t.kind === 'transfer';
+  const label = transfer ? 'Transfer dompet' : t.category;
+  const source = transfer ? t.source_wallet + ' → ' + t.destination_wallet : t.wallet;
+  const meta = [withDate ? formatDay(t.transaction_date) : '', source, transfer ? '' : Finance.kinds[t.kind]];
+  const sign = transfer ? '' : ['income', 'saving_withdrawal'].includes(t.kind) ? '+ ' : '− ';
+  const row = `<div class="row-main">
+    <span class="row-badge" aria-hidden="true">${kindIcon(t.kind)}</span>
+    <div class="row-body">
+      <strong>${esc(label)}</strong>
+      <p>${esc(meta.filter(Boolean).join(' · '))}</p>
+    </div>
+    <strong class="row-amount ${moneyWidth(t.amount)}">${sign}${money(Number(t.amount))}</strong>
+  </div>`;
+  return `<div class="row row--${esc(t.kind)}">${transfer ? row : `<button type="button" data-id="${esc(t.id)}">${row}</button>`}</div>`;
+}
+
 function render() {
   const all = totals(transactions);
   const period = $('#month').value;
@@ -171,16 +215,26 @@ function render() {
     $('#' + kind + 'Trend').innerHTML = days.map(n => `<i style="--bar:${Math.max(3, 100 * n / max)}%"></i>`).join('');
   }
 
-  $('#balance').textContent = money(all.income - all.expense - all.saving + all.withdrawal);
+  const available = money(all.income - all.expense - all.saving + all.withdrawal);
+  $('#balance').textContent = $('#walletCash').textContent = available;
+  $('#walletSaved').textContent = money(all.saving - all.withdrawal);
+  $('#netAmount').textContent = money(monthly.income - monthly.expense);
+  $('#balance').classList.toggle('long', available.length > 15);
+  $('#balance').classList.toggle('wide', available.length > 12);
   $('#income').textContent = money(monthly.income);
   $('#expense').textContent = money(monthly.expense);
+
+  for (const id of ['income', 'expense', 'walletCash', 'walletSaved']) {
+    const amount = $('#' + id);
+    amount.classList.toggle('wide', amount.textContent.length > 13);
+  }
 
   const savedTotal = goals.reduce((n, g) => n + goalSaved(g), 0);
   const targetTotal = goals.reduce((n, g) => n + Number(g.target), 0);
   const overallPct = targetTotal ? Math.round(savedTotal / targetTotal * 100) : 0;
   const overallProgress = Math.max(0, Math.min(100, overallPct));
 
-  $('#savingsOverview').innerHTML = goals.length > 1
+  $('#savingsOverview').innerHTML = goals.length > 0
     ? `<div class="savings-overview-card">
         <div class="savings-overview-head">
           <div>
@@ -193,7 +247,7 @@ function render() {
           <i style="width:${overallProgress}%"></i>
         </div>
         <div class="savings-overview-foot">
-          <span>${money(savedTotal)} dari ${money(targetTotal)}</span>
+          <span>Target ${money(targetTotal)}</span>
           <span>${goals.length} target</span>
         </div>
       </div>`
@@ -203,59 +257,15 @@ function render() {
   $('#goals').innerHTML = cards;
   $('#homeGoals').innerHTML = goals.length ? goalMarkup(goals[0], true) : '<p class="empty">Belum ada target tabungan.<small>Mulai dari satu hal yang ingin kalian capai.</small></p>';
 
-  const entries = [
-    ...transactions.map(t => {
-      const kindLabel = t.kind === 'saving'
-        ? 'Setoran tabungan'
-        : t.kind === 'saving_withdrawal'
-          ? 'Penarikan tabungan'
-          : t.kind === 'income'
-            ? 'Pemasukan'
-            : 'Pengeluaran';
-      const sign = t.kind === 'income' || t.kind === 'saving_withdrawal' ? '+' : '−';
-      return {
-        date: t.transaction_date,
-        created: t.created_at || '',
-        html: `<div class="row row--${esc(t.kind)}">
-          <button type="button" data-id="${esc(t.id)}">
-            <div class="row-main">
-              <span class="row-badge" aria-hidden="true">${kindIcon(t.kind)}</span>
-              <div class="row-body">
-                <div class="rowhead">
-                  <strong>${esc(t.category)}</strong>
-                  <strong class="row-amount">${sign} ${money(Number(t.amount))}</strong>
-                </div>
-                <p>${esc(t.wallet)} · ${kindLabel}</p>
-              </div>
-            </div>
-          </button>
-        </div>`
-      };
-    }),
-    ...transfers.map(t => ({
-      date: t.transfer_date,
-      created: t.created_at || '',
-      html: `<div class="row row--transfer">
-        <div class="row-main">
-          <span class="row-badge" aria-hidden="true">${kindIcon('transfer')}</span>
-          <div class="row-body">
-            <div class="rowhead">
-              <strong>Transfer dompet</strong>
-              <strong class="row-amount">${money(Number(t.amount))}</strong>
-            </div>
-            <p>${esc(t.source_wallet)} → ${esc(t.destination_wallet)}</p>
-          </div>
-        </div>
-      </div>`
-    }))
-  ];
-
-  entries.sort((a, b) => b.date.localeCompare(a.date) || b.created.localeCompare(a.created));
-  $('#recent').innerHTML = entries.slice(0, 3).map(e =>
-    '<div class="recent-date">' + esc(new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(e.date + 'T12:00:00'))) + '</div>' + e.html
-  ).join('') || '<p class="empty">Belum ada aktivitas. Gunakan tombol Catat untuk transaksi pertama.</p>';
-  document.dispatchEvent(new Event('ledger-render'));
-  $('#transactions').innerHTML = entries.filter(e => e.date === historyDate).map(e => e.html).join('') || '<p class="empty">Tidak ada transaksi pada tanggal ini.</p>';
+  const entries = Finance.ledger(transactions, transfers);
+  const day = entries.filter(e => e.transaction_date === historyDate);
+  $('#recent').innerHTML = entries.slice(0, 4).map(t => transactionRow(t, true)).join('') ||
+    '<p class="empty">Belum ada aktivitas.<small>Tekan tombol tambah untuk mencatat transaksi.</small></p>';
+  $('#ledgerSummary').textContent = day.length ? day.length + ' transaksi' : '';
+  $('#transactions').innerHTML = day.map(t => transactionRow(t)).join('') ||
+    '<p class="empty">Belum ada transaksi pada tanggal ini.</p>';
+  renderWeekStrip();
+  document.dispatchEvent(new CustomEvent('ledger-render', { detail: entries }));
 }
 
 async function readAll(table, order, ascending) {
@@ -301,16 +311,17 @@ function walletLogo(name) {
 }
 
 function renderWallets() {
-  const labels = { cash: 'Tunai', bank: 'Rekening bank', ewallet: 'E-wallet', other: 'Lainnya' };
-  $('#walletList').innerHTML = allWallets().map(w =>
-    `<div class="wallet-card">
-      <div class="rowhead">
-        <span class="wallet-identity">${walletLogo(w.name)}<strong>${esc(w.name)}</strong></span>
-        <strong>${money(walletBalance(w.name))}</strong>
-      </div>
-      <p>${w.name === 'Tabungan' ? 'Tabungan' : labels[w.kind] || 'Lainnya'}</p>
-    </div>`
-  ).join('') || '<p class="empty">Belum ada dompet. Tambahkan dompet untuk mencatat transaksi.</p>';
+  const labels = { cash: 'Uang tunai', bank: 'Rekening bank', ewallet: 'E-wallet', other: 'Lainnya' };
+  $('#walletList').innerHTML = allWallets().map(w => {
+    const isSaving = Finance.norm(w.name) === 'tabungan';
+    const type = isSaving ? 'target' : ['bank', 'cash'].includes(w.kind) ? w.kind : 'wallet';
+    const image = walletLogo(w.name) || `<span class="wallet-icon">${glyph(type)}</span>`;
+    return `<article class="wallet-card">
+      <div class="wallet-identity">${image}<div><strong>${esc(w.name)}</strong>
+      <p>${isSaving ? 'Dana tersimpan' : labels[w.kind] || 'Lainnya'}</p></div></div>
+      <strong>${money(walletBalance(w.name))}</strong>
+    </article>`;
+  }).join('') || '<p class="empty">Belum ada dompet.<small>Tambahkan dompet untuk mencatat transaksi.</small></p>';
 }
 
 $('#balanceButton').onclick = () => {
@@ -336,15 +347,21 @@ async function refresh() {
       readAll('wallets', 'created_at', true),
       readAll('wallet_transfers', 'transfer_date', false)
     ]);
+    // Keep focus and in-progress animations intact during background polling.
+    if ($('#message').textContent.startsWith('Gagal memuat data')) notice('');
+    const snapshot = JSON.stringify([a, b, c, d]);
+    if (snapshot === lastSnapshot) return;
     transactions = a;
     goals = b;
     wallets = c;
     transfers = d;
     render();
     renderWallets();
+    lastSnapshot = snapshot;
   } catch (e) {
     notice('Gagal memuat data. Periksa koneksi dan coba lagi.');
   } finally {
+    $('#content').setAttribute('aria-busy', 'false');
     loading = false;
   }
 }
@@ -464,6 +481,12 @@ $('#monthClose').onclick = () => $('#monthDialog').close();
 
 function kindChanged() {
   const kind = $('#transactionForm').elements.kind.value;
+  const recent = new Set();
+  for (const t of transactions) {
+    if (t.kind === kind) recent.add(t.category);
+    if (recent.size === 60) break;
+  }
+  $('#recentCategories').innerHTML = [...recent].map(name => `<option value="${esc(name)}"></option>`).join('');
   const saving = kind === 'saving' || kind === 'saving_withdrawal';
   $('#goalField').hidden = !saving;
   $('#transactionForm').elements.goal_id.required = saving;
@@ -490,45 +513,57 @@ function openTransaction(t = null, kind = 'expense') {
   $('#transactionTitle').textContent = t ? 'Ubah transaksi' : kind === 'saving_withdrawal' ? 'Tarik tabungan' : 'Catat transaksi';
   $('#deleteTransaction').hidden = !t;
   kindChanged();
+  $('#transactionDialog .dialogMessage').textContent = '';
   $('#transactionDialog').showModal();
 }
 
 async function openSavings(button) {
+  if (fab.getAttribute('aria-busy') === 'true') return;
+  if (wallets.some(w => w.name === 'Tabungan')) return openTransaction(null, 'saving');
+  const origin = currentPage;
+  fab.setAttribute('aria-busy', 'true');
   button.disabled = true;
-  const { error } = await client
-    .from('wallets')
-    .upsert({ id: crypto.randomUUID(), household_id: household, name: 'Tabungan', kind: 'other' }, { onConflict: 'household_id,name', ignoreDuplicates: true });
-  button.disabled = false;
-  if (error) {
+  try {
+    const { error } = await client
+      .from('wallets')
+      .upsert({ id: crypto.randomUUID(), household_id: household, name: 'Tabungan', kind: 'other' }, { onConflict: 'household_id,name', ignoreDuplicates: true });
+    if (error) throw error;
+    await refresh();
+    if (origin === currentPage && !$('dialog[open]') && fabMenu.inert) openTransaction(null, 'saving');
+  } catch {
     notice('Gagal menyiapkan dompet Tabungan. Coba lagi.');
-    return;
+  } finally {
+    fab.removeAttribute('aria-busy');
+    button.disabled = false;
   }
-  await refresh();
-  openTransaction(null, 'saving');
 }
 
 const fab = $('#fab'), fabMenu = $('#fabMenu');
 
 function closeFab() {
-  fabMenu.hidden = true;
+  if (fabMenu.inert) return;
+  if (fabMenu.contains(document.activeElement)) fab.focus({ preventScroll: true });
+  fabMenu.inert = true;
   fab.setAttribute('aria-expanded', 'false');
 }
 
 fab.onclick = () => {
-  const opening = fabMenu.hidden;
-  fabMenu.hidden = !opening;
-  fab.setAttribute('aria-expanded', String(opening));
-  if (opening) fabMenu.querySelector('button').focus();
+  if (!fabMenu.inert) return closeFab();
+  fabMenu.inert = false;
+  fab.setAttribute('aria-expanded', 'true');
+  fabMenu.querySelector('button').focus({ preventScroll: true });
 };
 
 document.addEventListener('click', e => {
   if (!e.target.closest('.fab-wrap')) closeFab();
 });
-
+fab.closest('.fab-wrap').addEventListener('focusout', e => {
+  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeFab();
+});
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !fabMenu.hidden) {
+  if (e.key === 'Escape' && !fabMenu.inert) {
     closeFab();
-    fab.focus();
+    fab.focus({ preventScroll: true });
   }
 });
 
@@ -601,6 +636,7 @@ $('#deleteTransaction').onclick = async () => {
 $('#newGoal').onclick = () => {
   pendingId = crypto.randomUUID();
   $('#goalForm').reset();
+  $('#goalDialog .dialogMessage').textContent = '';
   $('#goalDialog').showModal();
 };
 

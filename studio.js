@@ -34,7 +34,7 @@
   function displayHouse() {
     const name = house.value.trim() || "Kayla & Ajay";
     if (!$("#home").hidden)
-      $("#pageDesc").textContent = "Keuangan " + name + " dalam satu tampilan.";
+      $("#pageDesc").textContent = name;
   }
   house.value = typeof prefs?.houseName === "string" ? prefs.houseName : "";
   displayHouse();
@@ -88,24 +88,22 @@
         ([label, n]) =>
           "<div><small>" +
           label +
-          "</small><strong>" +
+          `</small><strong class="${moneyWidth(n)}">` +
           money(n) +
           "</strong></div>",
       )
       .join("");
-    $("#breakdown").innerHTML =
-      categories
-        .map(
-          (c) =>
-            '<div class="report-row"><div class="rowhead"><strong>' +
-            esc(c.name) +
-            "</strong><span>" +
-            money(c.amount) +
-            "</span></div>" +
-            meter((100 * c.amount) / sum.expense) +
-            "</div>",
-        )
-        .join("") || empty("Belum ada pengeluaran pada periode ini.");
+    const tone = (i) => i < 5 ? `var(--segment-${i})` : `hsl(${i * 137.5} 35% 58%)`;
+    $("#spendBar").innerHTML = categories.map((c, i) =>
+      `<i style="flex:${c.amount};background:${tone(i)}"></i>`
+    ).join("");
+    $("#breakdown").innerHTML = categories.map((c, i) =>
+      `<div class="report-row category-row">
+        <i style="background:${tone(i)}"></i><strong>${esc(c.name)}</strong>
+        <small>${(c.amount / sum.expense * 100).toLocaleString('id-ID',{maximumFractionDigits:1})}%</small>
+        <span class="${moneyWidth(c.amount)}">${money(c.amount)}</span>
+      </div>`
+    ).join("") || empty("Belum ada pengeluaran pada periode ini.");
     $("#budgetList").innerHTML =
       plan
         .map((b) => {
@@ -118,13 +116,13 @@
             esc(b.name) +
             '"><span class="rowhead"><strong>' +
             esc(b.name) +
-            "</strong><small>Ubah ↗</small></span><span>" +
+            '</strong><small>Ubah</small></span><span>' +
             money(spend) +
             " dari " +
             money(b.limit) +
             "</span>" +
             meter((100 * spend) / b.limit) +
-            "<small>" +
+            (spend > b.limit ? '<small class="over">' : '<small>') +
             (spend > b.limit
               ? "Melebihi batas " + money(spend - b.limit)
               : "Sisa " + money(b.limit - spend)) +
@@ -168,7 +166,7 @@
       .join("");
     $("#budgetPeriod").textContent =
       "Batas untuk " +
-      period() +
+      monthNames[Number(period().slice(-2)) - 1] + " " + period().slice(0,4) +
       ". Gunakan kategori yang sama dengan transaksi.";
     $("#budgetDialog").showModal();
   }
@@ -238,38 +236,7 @@
     $("#matches").innerHTML =
       set
         .slice(0, cap)
-        .map((t) => {
-          const label = t.category || Finance.kinds[t.kind],
-            detail =
-              t.kind === "transfer"
-                ? t.source_wallet + " → " + t.destination_wallet
-                : t.wallet;
-          const info =
-            '<div class="row-main"><span class="row-badge" aria-hidden="true">' +
-            kindIcon(t.kind) +
-            '</span><div class="row-body"><div class="rowhead"><strong>' +
-            esc(label) +
-            "</strong><strong>" +
-            money(Number(t.amount)) +
-            "</strong></div><p>" +
-            esc(
-              [t.transaction_date, Finance.kinds[t.kind], detail].join(" · "),
-            ) +
-            "</p></div></div>";
-          return (
-            '<div class="row row--' +
-            esc(t.kind) +
-            '">' +
-            (t.kind === "transfer"
-              ? info
-              : '<button type="button" data-id="' +
-                esc(t.id) +
-                '">' +
-                info +
-                "</button>") +
-            "</div>"
-          );
-        })
+        .map(t => transactionRow(t, true))
         .join("") || empty("Tidak ada transaksi yang cocok.");
     $("#moreMatches").hidden = cap >= set.length;
   }
@@ -292,8 +259,8 @@
   }
   $("#dailyTab").onclick = () => mode(false);
   $("#searchTab").onclick = () => mode(true);
-  function refreshStudio() {
-    rows = Finance.ledger(transactions, transfers);
+  function refreshStudio(event) {
+    rows = event?.detail ?? Finance.ledger(transactions, transfers);
     report();
     search();
   }

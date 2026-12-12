@@ -2,7 +2,7 @@
 
 Aplikasi web pencatatan keuangan rumah tangga dengan antarmuka berbahasa Indonesia, Rupiah, dan Supabase.
 
-- **Beranda** menampilkan saldo siap pakai, arus kas harian dalam bulan yang dipilih, target pertama, dan tiga aktivitas terbaru.
+- **Beranda** menampilkan saldo siap pakai, arus kas harian dalam bulan yang dipilih, target pertama, dan empat aktivitas terbaru.
 - **Riwayat** menyediakan jurnal harian dan pencarian seluruh transaksi. Filter berdasarkan jenis, bulan, kategori, nama dompet, atau nominal.
 - **Tabungan & Dompet** mendukung target, setoran, penarikan, dan transfer.
 - **Laporan** menampilkan pemasukan, pengeluaran, selisih, tabungan bersih, komposisi kategori, batas anggaran, dan unduhan CSV untuk bulan terpilih. Transfer tidak menambah pemasukan atau pengeluaran.
