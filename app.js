@@ -1,17 +1,18 @@
-/* global supabase */
+/* global supabase, createNotifications, notificationKey */
 const client = supabase.createClient('https://drdacuwizhrrfqxwkwiu.supabase.co', 'sb_publishable_kA7stlDHnVRNRE-kPjKaHg_1l6C1NPg');
 const $ = s => document.querySelector(s);
 const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const money = n => currency.format(n);
 const moneyWidth = n => money(n).length > 13 ? 'wide' : '';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const localDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const today = () => localDay(new Date());
 const household = '51f577b1-cdec-45e2-bf5d-a7985fbd0f78';
 
 let transactions = [], goals = [], wallets = [], transfers = [];
 let editing = null, pendingId = null, walletPendingId = null, transferPendingId = null, loading = false;
 
-let noticeTimeout, lastSnapshot;
+let noticeTimeout, lastSnapshot, refreshVersion = 0;
 function notice(text) {
   const message = $('#message');
   const dialog = $('dialog[open] .dialogMessage');
@@ -26,7 +27,7 @@ function notice(text) {
   }
 }
 
-const glyph = name => `<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="assets/lucide.svg#${name}"/></svg>`;
+const glyph = name => `<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#${name}"/></svg>`;
 const dayLabel = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 const formatDay = value => dayLabel.format(new Date(value + 'T12:00:00'));
 
@@ -193,7 +194,7 @@ function transactionRow(t, withDate = false) {
     </div>
     <strong class="row-amount ${moneyWidth(t.amount)}">${sign}${money(Number(t.amount))}</strong>
   </div>`;
-  return `<div class="row row--${esc(t.kind)}">${transfer ? row : `<button type="button" data-id="${esc(t.id)}">${row}</button>`}</div>`;
+  return `<div class="row row--${esc(t.kind)}" data-entry="${esc(notificationKey(t))}">${transfer ? row : `<button type="button" data-id="${esc(t.id)}">${row}</button>`}</div>`;
 }
 
 function render() {
@@ -260,6 +261,7 @@ function render() {
     '<p class="empty">Belum ada transaksi pada tanggal ini.</p>';
   renderWeekStrip();
   document.dispatchEvent(new CustomEvent('ledger-render', { detail: entries }));
+  return entries;
 }
 
 async function readAll(table, order, ascending) {
@@ -329,8 +331,31 @@ $('#balanceButton').onclick = () => {
 
 $('#balanceClose').onclick = () => $('#balanceDialog').close();
 
-async function refresh() {
-  if (!household || loading) return;
+function visitTransaction(row) {
+  historyDate = row.transaction_date;
+  $('#dailyTab').click();
+  updateHistoryDate();
+  render();
+  page('history', false);
+  const target = $('#transactions [data-entry="' + CSS.escape(notificationKey(row)) + '"]');
+  if (!target) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  target.classList.add('from-notification');
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'center' });
+  setTimeout(() => target.classList.remove('from-notification'), 2400);
+}
+
+const inbox = createNotifications(household, visitTransaction);
+
+async function refresh(afterWrite = false) {
+  if (!household || (loading && !afterWrite)) return;
+  // A read started before a successful write must not replace the newer state.
+  const version = ++refreshVersion;
+  if (afterWrite) lastSnapshot = undefined;
   loading = true;
   try {
     const [a, b, c, d] = await Promise.all([
@@ -339,6 +364,7 @@ async function refresh() {
       readAll('wallets', 'created_at', true),
       readAll('wallet_transfers', 'transfer_date', false)
     ]);
+    if (version !== refreshVersion) return;
     // Keep focus and in-progress animations intact during background polling.
     if ($('#message').textContent.startsWith('Gagal memuat data')) notice('');
     const snapshot = JSON.stringify([a, b, c, d]);
@@ -347,14 +373,20 @@ async function refresh() {
     goals = b;
     wallets = c;
     transfers = d;
-    render();
+    const entries = render();
     renderWallets();
+    inbox.sync(entries);
     lastSnapshot = snapshot;
   } catch (e) {
-    notice('Gagal memuat data. Periksa koneksi dan coba lagi.');
+    if (version === refreshVersion) {
+      inbox.failed();
+      notice('Gagal memuat data. Periksa koneksi dan coba lagi.');
+    }
   } finally {
-    $('#content').setAttribute('aria-busy', 'false');
-    loading = false;
+    if (version === refreshVersion) {
+      $('#content').setAttribute('aria-busy', 'false');
+      loading = false;
+    }
   }
 }
 
@@ -576,10 +608,25 @@ $('#transactionForm').elements.kind.onchange = kindChanged;
 
 document.querySelectorAll('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
 
+// Make the confirmed entry available to the inbox even on a slow or failed reload.
+function recordSaved(item, edited = false) {
+  const transfer = 'transfer_date' in item;
+  const records = transfer ? transfers : transactions;
+  const index = records.findIndex(row => row.id === item.id);
+  if (index < 0) records.push(item);
+  else records[index] = { ...records[index], ...item };
+  notice('');
+  inbox.saved(transfer ? { ...item, kind: 'transfer', transaction_date: item.transfer_date } : item, edited);
+  render();
+  renderWallets();
+  return refresh(true);
+}
+
 $('#transactionForm').onsubmit = async e => {
   e.preventDefault();
   const f = e.target;
   const kind = f.elements.kind.value;
+  const isEdit = Boolean(editing);
   const savings = kind === 'saving' || kind === 'saving_withdrawal';
   if (savings && !f.elements.goal_id.value) {
     notice('Pilih target tabungan terlebih dahulu.');
@@ -608,21 +655,25 @@ $('#transactionForm').onsubmit = async e => {
     return;
   }
   $('#transactionDialog').close();
-  notice('Transaksi tersimpan.');
-  await refresh();
   page('home');
+  await recordSaved(item, isEdit);
 };
 
 $('#deleteTransaction').onclick = async () => {
   if (!editing || !confirm('Hapus transaksi ini?')) return;
-  const { error } = await client.from('transactions').delete().eq('id', editing.id).eq('household_id', household);
+  const deletedId = editing.id;
+  const { error } = await client.from('transactions').delete().eq('id', deletedId).eq('household_id', household);
   if (error) {
     notice(error.message?.includes('insufficient_goal_savings') ? 'Setoran tidak dapat dihapus karena sebagian sudah ditarik.' : 'Gagal menghapus transaksi.');
     return;
   }
   $('#transactionDialog').close();
+  inbox.dismiss();
+  transactions = transactions.filter(row => row.id !== deletedId);
+  inbox.sync(render());
+  renderWallets();
   notice('Transaksi dihapus.');
-  await refresh();
+  await refresh(true);
 };
 
 $('#newGoal').onclick = () => {
@@ -720,8 +771,7 @@ $('#transferForm').onsubmit = async e => {
     return;
   }
   $('#transferDialog').close();
-  notice('Transfer tersimpan.');
-  await refresh();
+  await recordSaved(item);
 };
 
 setInterval(() => { if (!document.hidden) refresh(); }, 15000);

@@ -4,13 +4,20 @@ Aplikasi web pencatatan keuangan rumah tangga dengan antarmuka berbahasa Indones
 
 - **Beranda** menampilkan saldo siap pakai, arus kas harian dalam bulan yang dipilih, target pertama, dan empat aktivitas terbaru.
 - **Riwayat** menyediakan jurnal harian dan pencarian seluruh transaksi. Filter berdasarkan jenis, bulan, kategori, nama dompet, atau nominal.
+- **Notifikasi** menampilkan pesan singkat setelah transaksi berhasil disimpan. Ketuk lonceng untuk membuka riwayat dan melihat jumlah yang belum dibaca.
 - **Tabungan & Dompet** mendukung target, setoran, penarikan, dan transfer.
 - **Laporan** menampilkan pemasukan, pengeluaran, selisih, tabungan bersih, komposisi kategori, batas anggaran, dan unduhan CSV untuk bulan terpilih. Transfer tidak menambah pemasukan atau pengeluaran.
 - **Tampilan** menyimpan nama rumah tangga, aksen, kepadatan, dan preferensi gerak pada browser yang digunakan. Pengaturan pengurangan gerak perangkat selalu dihormati.
 
+## Notifikasi transaksi
+
+Lonceng menampilkan hingga 100 transaksi terbaru, termasuk setoran, penarikan tabungan, dan transfer. Ketuk satu notifikasi untuk menandainya sudah dibaca dan membuka transaksi pada tanggal yang sesuai di Riwayat. Gunakan **Tandai semua dibaca** untuk menghapus angka di lonceng tanpa menghilangkan daftar.
+
+Saat pertama dibuka, transaksi lama dianggap sudah dibaca. Mengedit transaksi memperbarui entri yang sama. Menghapus transaksi juga menghapusnya dari daftar. Selama Guel terlihat di layar, aplikasi memeriksa perubahan setiap 15 detik dan saat kembali ke tab. Pemberitahuan hanya muncul di dalam Guel. Tidak ada notifikasi sistem saat aplikasi ditutup.
+
 ## Penyimpanan
 
-Transaksi, target tabungan, dompet, dan transfer tetap memakai Supabase. Anggaran per kategori dan preferensi tampilan memakai penyimpanan lokal browser. Keduanya tidak tersinkron antarperangkat dan akan hilang bila data situs dihapus. Perubahan ini tidak membutuhkan migrasi database.
+Transaksi, target tabungan, dompet, dan transfer tetap memakai Supabase. Anggaran, preferensi tampilan, dan status baca notifikasi tersimpan pada browser yang digunakan dan akan hilang bila data situs dihapus. Untuk notifikasi, browser hanya menyimpan ID beserta jenis tabel, waktu, status baca, dan penanda edit. Nominal dan rincian transaksi berasal dari data yang dimuat dari Supabase. Fitur ini tidak membutuhkan migrasi database.
 
 **Privasi.** Konfigurasi awal proyek mengizinkan akses anonim pada rumah tangga bersama. Orang yang mengetahui alamat aplikasi dapat membaca dan mengubah catatan. Sebelum menggunakan data sensitif, aktifkan autentikasi dan batasi kebijakan akses ke anggota rumah tangga.
 
@@ -18,7 +25,7 @@ Transaksi, target tabungan, dompet, dan transfer tetap memakai Supabase. Anggara
 
 Jalankan `python3 -m http.server 8000` dari direktori proyek, kemudian buka `http://localhost:8000`. Konfigurasi layanan dan skema awal ada di [panduan](PANDUAN.md).
 
-Uji perhitungan dan format CSV dengan `node --test tests/*.test.js`. Untuk uji browser, siapkan Playwright beserta Chromium, jalankan server, lalu jalankan `node tests/browser.cjs`. Uji browser mengganti koneksi Supabase dengan data contoh sehingga tidak menulis ke database asli.
+Uji perhitungan, format CSV, dan riwayat notifikasi dengan `node --test tests/*.test.js`. Untuk uji browser, siapkan Playwright beserta Chromium, jalankan server, lalu jalankan `node tests/browser.cjs`. Uji browser mengganti koneksi Supabase dengan data contoh sehingga tidak menulis ke database asli.
 
 ## Tipografi
 
@@ -30,4 +37,4 @@ Navigasi dan kontrol memakai [Lucide](https://lucide.dev/) 1.8.0. Ikon yang digu
 
 ## Pratinjau
 
-[Desktop](docs/desktop.webp) · [Mobile](docs/mobile.webp). Angka dalam gambar berasal dari data contoh.
+[Desktop](docs/desktop.webp) · [Mobile](docs/mobile.webp) · [Transaksi berhasil](docs/transaksi-berhasil.webp) · [Notifikasi](docs/notifikasi.webp). Angka dalam gambar berasal dari data contoh.
