@@ -52,6 +52,7 @@ const assert = require("node:assert/strict");
       ],
       wallet_transfers: [],
     };
+    Object.assign(db, JSON.parse(sessionStorage.getItem("testLedger") || "{}"));
     window.exampleLedger = db;
     window.supabase = {
       createClient: () => ({
@@ -60,9 +61,22 @@ const assert = require("node:assert/strict");
             select: () => chain,
             eq: () => chain,
             order: () => chain,
-            range: async () => ({ data: structuredClone(db[table]) }),
+            range: async () => window.failRead
+              ? { error: { message: "Simulated read failure" } }
+              : { data: structuredClone(db[table]) },
+            delete: () => ({
+              eq: (field, id) => ({
+                eq: (scope, household) => {
+                  db[table] = db[table].filter(row => row[field] !== id || row[scope] !== household);
+                  return { error: null };
+                },
+              }),
+            }),
             upsert: async (item) => {
-              db[table].push(item);
+              if (window.failWrite) return { error: { message: "Simulated write failure" } };
+              const old = db[table].find(row => row.id === item.id);
+              if (old) Object.assign(old, item);
+              else db[table].push({ ...item, created_at: new Date().toISOString() });
               return { error: null };
             },
           };
@@ -102,12 +116,12 @@ const assert = require("node:assert/strict");
   assert.ok(await p.locator("#balanceButton .hero-photo").evaluate(image =>
     image.complete && image.naturalWidth > 0 && getComputedStyle(image).objectFit === "cover",
   ));
-  assert.equal(await p.locator(".brand-mark use").getAttribute("href"), "assets/lucide.svg#origami");
+  assert.equal(await p.locator(".brand-mark use").getAttribute("href"), "assets/lucide.svg?v=6#origami");
   const assertIcons = async () => {
     const broken = await p.locator("svg.glyph:visible").evaluateAll(icons =>
       icons.filter(icon => {
         const ref = icon.querySelector("use");
-        return !ref?.getAttribute("href").startsWith("assets/lucide.svg#") ||
+        return !ref?.getAttribute("href").startsWith("assets/lucide.svg?v=6#") ||
           ref.getBBox().width === 0;
       }).map(icon => icon.outerHTML),
     );
@@ -149,7 +163,7 @@ const assert = require("node:assert/strict");
     return Math.abs(x - dock.querySelector("[aria-current=page]").offsetLeft) < 1;
   });
   assert.ok(await p.locator(".add-icon use").evaluateAll(
-    els => els.length >= 6 && els.every(el => el.getAttribute("href") === "assets/lucide.svg#plus"),
+    els => els.length >= 6 && els.every(el => el.getAttribute("href") === "assets/lucide.svg?v=6#plus"),
   ));
   assert.equal(await p.locator("#wallets").evaluate(el => getComputedStyle(el).animationName), "arrive");
   await fab.click();
@@ -227,7 +241,7 @@ const assert = require("node:assert/strict");
   await p.locator("#monthButton").click();
   await assertIcons();
   await p.locator("#monthGrid button").first().click();
-  assert.equal(await p.locator("#monthButton use").getAttribute("href"), "assets/lucide.svg#chevron-down");
+  assert.equal(await p.locator("#monthButton use").getAttribute("href"), "assets/lucide.svg?v=6#chevron-down");
   await p.locator("#balanceButton").click();
   await assertIcons();
   for (const selector of ["#walletList", "#balanceWalletList"]) {
@@ -244,11 +258,86 @@ const assert = require("node:assert/strict");
   await p.locator("#transactionForm [name=amount]").fill("20000");
   await p.locator("#transactionForm [name=category]").fill("Uji");
   await p.locator("#transactionForm [name=wallet]").selectOption("Tunai");
-  await p.locator("#transactionForm [type=submit]").click();
+  const bell = p.locator("#notificationBell");
+  const badge = p.locator("#unreadCount");
+  const alerts = p.locator("#notificationList .inbox-row");
+  const toast = p.locator("#transactionToast");
+  const submit = p.locator("#transactionForm [type=submit]");
+  assert.ok(await badge.isHidden());
+  await p.evaluate(() => { window.failWrite = true; });
+  await submit.click();
+  assert.match(await p.locator("#transactionDialog .dialogMessage").innerText(), /Gagal menyimpan/);
+  assert.ok(await badge.isHidden());
+  assert.ok(await toast.isHidden());
+  await p.evaluate(() => { window.failWrite = false; });
+  await submit.click();
   await p.waitForSelector("#transactionDialog", { state: "hidden" });
   await p.waitForFunction(() => document.querySelector("#balance").textContent.includes("6.700.000"));
   assert.equal(await p.locator("#recent [data-id]").count(), 4);
-  await p.evaluate(() => localStorage.clear());
+  assert.match(await toast.innerText(), /Pengeluaran tercatat/);
+  assert.match(await toast.innerText(), /20.000 · Uji · Tunai/);
+  assert.equal(await badge.innerText(), "1");
+  await p.locator("#openToast").click();
+  await assertIcons();
+  assert.equal(await alerts.count(), 4);
+  assert.equal(await p.locator(".inbox-row[data-unread=true]").count(), 1);
+  await alerts.first().click();
+  assert.ok(await badge.isHidden());
+  assert.match(await p.locator("#transactions .from-notification").innerText(), /Uji/);
+  await p.locator(".from-notification button").click();
+  await p.locator("#transactionForm [name=amount]").fill("25000");
+  await submit.click();
+  assert.match(await toast.innerText(), /Pengeluaran diubah/);
+  assert.equal(await badge.innerText(), "1");
+  await p.locator("#dismissToast").click();
+  await nav("wallets");
+  await p.locator("#newTransfer").click();
+  const transfer = p.locator("#transferForm");
+  await transfer.locator("[name=source_wallet]").selectOption("BCA");
+  await transfer.locator("[name=destination_wallet]").selectOption("Tunai");
+  await transfer.locator("[name=amount]").fill("125000");
+  await transfer.locator("[name=transfer_date]").fill("2025-01-08");
+  await transfer.locator("[type=submit]").click();
+  assert.match(await toast.innerText(), /BCA → Tunai/);
+  assert.equal(await badge.innerText(), "2");
+  // Repeat the same server snapshot after reloading the application.
+  await p.evaluate(() => sessionStorage.setItem("testLedger", JSON.stringify(window.exampleLedger)));
+  await p.reload();
+  await p.waitForSelector("#unreadCount");
+  assert.ok(await toast.isHidden());
+  assert.equal(await badge.innerText(), "2");
+  await nav("history");
+  await p.locator("#searchTab").click();
+  await bell.click();
+  assert.equal(await alerts.count(), 5);
+  assert.match(await alerts.nth(1).innerText(), /25.000/);
+  await alerts.first().click();
+  assert.match(await p.locator("#historyDateLabel").innerText(), /8 Januari 2025/);
+  assert.match(await p.locator("#transactions .from-notification").innerText(), /BCA → Tunai/);
+  assert.equal(await badge.innerText(), "1");
+  await bell.click();
+  await p.locator("#readAll").click();
+  assert.ok(await badge.isHidden());
+  assert.equal(await p.locator("#notificationStatus").innerText(), "Semua sudah dibaca");
+  await p.keyboard.press("Escape");
+  await p.reload();
+  await p.waitForSelector("#incomeTrend i");
+  assert.ok(await badge.isHidden());
+  assert.ok(await toast.isHidden());
+  await bell.click();
+  await alerts.nth(1).click();
+  await p.locator(".from-notification button").click();
+  p.once("dialog", dialog => dialog.accept());
+  await p.locator("#deleteTransaction").click();
+  await bell.click();
+  assert.equal(await alerts.count(), 4);
+  assert.doesNotMatch(await p.locator("#notificationList").innerText(), /Uji/);
+  assert.ok(await badge.isHidden());
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => {
+    sessionStorage.removeItem("testLedger");
+    localStorage.clear();
+  });
   await p.reload();
   await p.waitForTimeout(600);
   if (process.env.PREVIEW_DIR)
@@ -276,6 +365,10 @@ const assert = require("node:assert/strict");
     await nav(name);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320, name);
   }
+  await bell.click();
+  assert.equal(await alerts.first().evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  assert.match(await alerts.first().innerText(), /Pengeluaran diubah/);
+  await p.keyboard.press("Escape");
   await p.evaluate(async () => {
     for (const values of Object.values(window.exampleLedger)) values.length = 0;
     await refresh();
@@ -283,9 +376,50 @@ const assert = require("node:assert/strict");
   await nav("home");
   assert.equal(await p.locator("#home .empty").count(), 2);
   assert.ok(await p.locator("#exportCsv").isDisabled());
+  await bell.click();
+  assert.match(await p.locator("#notificationList").innerText(), /Belum ada notifikasi/);
+  await p.keyboard.press("Escape");
+  // An incoming shared entry may be backdated, and its category is untrusted text.
+  await p.evaluate(async () => {
+    window.exampleLedger.transactions.push({
+      id: "external", kind: "saving_withdrawal", amount: 15000, wallet: "Tunai",
+      transaction_date: "2025-01-01", category: "<img src=x>", created_at: new Date().toISOString(),
+    });
+    await refresh();
+    await refresh();
+  });
+  assert.match(await toast.innerText(), /Penarikan tabungan tercatat/);
+  assert.equal(await badge.innerText(), "1");
+  await bell.click();
+  assert.equal(await alerts.count(), 1);
+  assert.equal(await alerts.locator("img").count(), 0);
+  assert.match(await alerts.first().innerText(), /<img src=x>/);
+  await p.keyboard.press("Escape");
+  await p.addInitScript(() => {
+    window.failRead = true;
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("Unavailable"); } });
+  });
+  await p.reload();
+  await p.waitForSelector("#message:not(:empty)");
+  await bell.click();
+  assert.match(await p.locator("#notificationList").innerText(), /Gagal memuat/);
+  await p.evaluate(async () => { window.failRead = false; await refresh(); });
+  assert.equal(await alerts.count(), 3);
+  await p.evaluate(async () => {
+    const db = window.exampleLedger;
+    for (let n = 0; n < 100; n++)
+      db.transactions.push({ ...db.transactions[0], id: "new" + n, created_at: new Date().toISOString() });
+    await refresh();
+  });
+  assert.equal(await badge.textContent(), "99+");
+  assert.equal(await alerts.count(), 20);
+  await p.locator("#moreNotifications").click();
+  assert.equal(await alerts.count(), 40);
+  await p.locator("#readAll").click();
+  assert.ok(await badge.isHidden());
   assert.deepEqual(errs, []);
   console.log(
-    "Browser checks passed: 5 pages × 8 widths, dialogs, edit/search, CSV, budgets, preferences, mocked save.",
+    "Browser checks passed: 5 pages × 8 widths, dialogs, edit/search, CSV, budgets, preferences, notifications, failed and successful saves.",
   );
   await b.close();
 })().catch((e) => {
