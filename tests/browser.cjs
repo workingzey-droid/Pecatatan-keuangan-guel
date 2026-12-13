@@ -133,6 +133,23 @@ const assert = require("node:assert/strict");
     p.locator('nav [data-page="' + name + '"]').click();
   for (const width of [320, 390, 768, 821, 920, 921, 1024, 1280]) {
     await p.setViewportSize({ width, height: 850 });
+    const controls = p.locator("nav [data-page], #fab, #preferences");
+    const icons = await controls.evaluateAll(buttons => buttons.map(button => {
+      const box = button.getBoundingClientRect();
+      const icon = button.querySelector("svg").getBoundingClientRect();
+      return {
+        name: button.getAttribute("aria-label"),
+        text: button.innerText.trim(),
+        touch: box.width >= 44 && box.height >= 44,
+        y: icon.y + icon.height / 2,
+        centered: Math.abs(icon.x + icon.width / 2 - box.x - box.width / 2) < 1,
+      };
+    }));
+    assert.deepEqual(icons.map(icon => icon.name), [
+      "Beranda", "Riwayat", "Catat transaksi", "Tabungan", "Dompet", "Laporan", "Tampilan",
+    ]);
+    assert.ok(icons.every(icon => !icon.text && icon.touch && icon.centered), "icon layout " + width);
+    assert.ok(icons.slice(0, 6).every(icon => Math.abs(icon.y - icons[2].y) < 1), "FAB alignment " + width);
     for (const page of ["home", "history", "savings", "wallets", "reports"]) {
       await nav(page);
       if (width === 390) await assertIcons();

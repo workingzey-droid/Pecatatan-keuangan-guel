@@ -129,7 +129,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   background: var(--pine);
 }
 .wordmark span { color: var(--pine); }
-.prefs-button, .secondary, button[type="submit"], .danger, .dialog-stack button,
+.secondary, button[type="submit"], .danger, .dialog-stack button,
 #balanceClose, .month-close, .history-date-button, .month-button, .link {
   display: inline-flex;
   align-items: center;
@@ -140,7 +140,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   font-weight: 600;
   border-radius: 14px;
 }
-.prefs-button { color: var(--muted); padding: 0 8px; }
 .add-icon, .fab-icon svg { width: 19px; height: 19px; stroke-width: 2; }
 .pill-action {
   display: inline-flex;
@@ -152,25 +151,20 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
 }
-nav [data-page],
-#fab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 15px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 600;
+nav [data-page], #fab, .mast-actions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   color: var(--muted);
 }
-nav [data-page] svg {
-  width: 17px;
-  height: 17px;
-}
+nav [data-page] svg, .mast-actions svg { width: 22px; height: 22px; }
+.mast-actions { display: flex; align-items: center; gap: 6px; }
+#notificationBell { position: relative; color: var(--pine); background: var(--mint); }
+#notificationBell .glyph { transform-origin: 50% 12%; }
 nav [aria-current="page"] {
   color: var(--pine);
   background: var(--mint);
@@ -179,19 +173,15 @@ nav [aria-current="page"] {
   order: 1;
   position: relative;
   z-index: 4;
-  margin-left: 10px;
+  margin-left: 4px;
 }
 #fab {
   color: white;
-  padding: 0 18px;
+  border-radius: 15px;
   background: linear-gradient(150deg, #ffffff19, transparent 70%), var(--pine);
   box-shadow: inset 0 1px 0 #ffffff42, 0 2px 5px #17241e1c;
 }
-#fab .add-icon {
-  width: 22px;
-  height: 22px;
-  flex: none;
-}
+#fab .add-icon { width: 25px; height: 25px; }
 #fab[aria-expanded="true"] {
   box-shadow: inset 0 1px 0 #ffffff54, 0 0 0 3px var(--mint);
 }
@@ -647,19 +637,6 @@ button[type=submit]:disabled::before {
   border-top-color: white;
   animation: spin 700ms linear infinite;
 }
-@media (min-width: 921px) and (max-width: 1040px) {
-  nav [data-page] {
-    padding: 0 8px;
-    gap: 4px;
-  }
-  .mast-inner {
-    gap: 6px;
-    width: calc(100% - 24px);
-  }
-  .fab-wrap {
-    margin-left: 2px;
-  }
-}
 @media (max-width: 920px) {
   .mast-inner,
   .app {
@@ -682,7 +659,7 @@ button[type=submit]:disabled::before {
     bottom: calc(9px + env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
-    width: min(454px, calc(100% - 18px));
+    width: min(382px, calc(100% - 24px));
     padding: var(--dock-pad);
     background: #ffffffec;
     -webkit-backdrop-filter: saturate(135%) blur(16px);
@@ -707,30 +684,14 @@ button[type=submit]:disabled::before {
   }
   nav [data-page] {
     position: relative;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 11px;
-    line-height: 1.2;
-    min-height: 54px;
-    padding: 4px 0;
-    border-radius: 18px;
+    width: 100%;
+    height: 46px;
+    border-radius: 23px;
   }
   nav [aria-current="page"] { background: transparent; }
-  nav [data-page] svg {
-    width: 22px;
-    height: 22px;
-    transition: transform 240ms var(--ease);
-  }
-  nav [aria-current="page"] svg { transform: translateY(-1px); }
+  nav [data-page] svg { width: 23px; height: 23px; }
   .fab-wrap { order: 0; margin: 0; justify-self: center; }
-  #fab {
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    border-radius: 16px;
-  }
-  #fab .add-icon { width: 25px; height: 25px; }
-  #fab span { display: none; }
+  #fab { width: 46px; height: 46px; border-radius: 16px; }
   .fab-menu {
     max-height: calc(100dvh - 106px - env(safe-area-inset-bottom));
     overflow-y: auto;
@@ -766,7 +727,6 @@ button[type=submit]:disabled::before {
   .mast-inner, .app { width: calc(100% - 32px); }
   .wordmark { font-size: 25px; }
   .brand-mark { width: 30px; height: 30px; margin-right: 7px; }
-  .prefs-button { font-size: 13px; padding-right: 0; }
   .page-intro { padding: 20px 1px; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
   .date-label { font-size: 12px; gap: 6px; padding-bottom: 1px; }
   .app:has(#home[hidden]) .date-label { display: none; }
@@ -824,7 +784,6 @@ button[type=submit]:disabled::before {
 }
 @media (max-width: 370px) {
   :root { --pad: 12px; }
-  nav [data-page] { font-size: 10px; }
   nav { width: calc(100% - 10px); --dock-pad: 3px; }
   .mast-inner, .app { width: calc(100% - 22px); }
   .balance { padding: 16px; min-height: 168px; }
@@ -855,18 +814,6 @@ button[type=submit]:disabled::before {
   overflow: hidden;
   white-space: nowrap;
 }
-.mast-actions { display: flex; align-items: center; gap: 10px; flex: none; }
-#notificationBell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--pine);
-  background: var(--mint);
-  border-radius: 50%;
-}
-#notificationBell .glyph { width: 21px; height: 21px; transform-origin: 50% 12%; }
 #unreadCount {
   position: absolute;
   top: -3px;
@@ -970,15 +917,9 @@ html:has(dialog[open], #fab[aria-expanded=true]) #transactionToast { display: no
   .inbox-row:hover { background: var(--mint); }
 }
 @media (max-width: 920px) {
-  #transactionToast { bottom: calc(87px + env(safe-area-inset-bottom)); }
-}
-@media (min-width: 921px) and (max-width: 1100px) {
-  .prefs-button { width: 44px; }
-  .prefs-button span { display: none; }
-  .mast-actions { gap: 4px; }
+  #transactionToast { bottom: calc(79px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 600px) {
-  .mast-actions { gap: 15px; }
   #notificationDialog {
     width: 100%;
     max-height: 82dvh;
