@@ -9,25 +9,23 @@
   <link rel="icon" href="icon.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/dm-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=guel-inbox-6">
+  <link rel="stylesheet" href="style.css?v=guel-icons-7">
 </head>
 <body>
   <a class="skip" href="#content">Langsung ke konten</a>
   <header class="mast"><div class="mast-inner">
     <a class="wordmark" href="#home" data-page="home" aria-label="Guel, beranda"><svg class="glyph brand-mark" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#origami"/></svg>guel<span>.</span></a>
       <nav aria-label="Navigasi utama">
-        <button type="button" data-page="home" aria-current="page">
+        <button type="button" data-page="home" aria-label="Beranda" aria-current="page">
           <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#layout-grid"/></svg>
-          <span>Beranda</span>
         </button>
 
-        <button type="button" data-page="history">
+        <button type="button" data-page="history" aria-label="Riwayat">
           <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#history"/></svg>
-          <span>Riwayat</span>
         </button>
 
         <div class="fab-wrap">
-          <button type="button" id="fab" aria-label="Catat transaksi" aria-expanded="false" aria-controls="fabMenu"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#plus"/></svg><span>Catat</span></button>
+          <button type="button" id="fab" aria-label="Catat transaksi" aria-expanded="false" aria-controls="fabMenu"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#plus"/></svg></button>
           <div id="fabMenu" class="fab-menu" role="group" aria-label="Jenis catatan" inert>
             <button type="button" data-new-kind="income" aria-label="Pemasukan">
               <span class="fab-icon fab-icon--income" aria-hidden="true"><svg class="glyph add-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#plus"/></svg></span>
@@ -46,19 +44,17 @@
           </div>
         </div>
 
-        <button type="button" data-page="savings">
+        <button type="button" data-page="savings" aria-label="Tabungan">
           <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#coins"/></svg>
-          <span>Tabungan</span>
         </button>
 
-        <button type="button" data-page="wallets">
+        <button type="button" data-page="wallets" aria-label="Dompet">
           <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#wallet-cards"/></svg>
-          <span>Dompet</span>
         </button>
-        <button type="button" data-page="reports"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#chart-pie"/></svg><span>Laporan</span></button>
+        <button type="button" data-page="reports" aria-label="Laporan"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#chart-pie"/></svg></button>
       </nav>
     <div class="mast-actions">
-      <button class="prefs-button" id="preferences" aria-label="Tampilan" aria-haspopup="dialog" aria-controls="prefsDialog"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#sliders-horizontal"/></svg><span>Tampilan</span></button>
+      <button type="button" class="prefs-button" id="preferences" aria-label="Tampilan" aria-haspopup="dialog" aria-controls="prefsDialog"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#sliders-horizontal"/></svg></button>
       <button type="button" id="notificationBell" aria-label="Notifikasi" aria-haspopup="dialog" aria-controls="notificationDialog">
         <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#bell"/></svg>
         <span id="unreadCount" aria-hidden="true" hidden></span>
