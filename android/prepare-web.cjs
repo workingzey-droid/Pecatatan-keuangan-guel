@@ -8,10 +8,10 @@ fs.rmSync(assets, { recursive: true, force: true });
 fs.mkdirSync(web, { recursive: true });
 const write = (name, data) => fs.writeFileSync(path.join(assets, name), data);
 
-for (const file of ["assets", "icon.svg", "app.js", "finance.js", "notifications.js", "studio.js", "style.css"]) {
+for (const file of ["assets", "icon.svg", ...fs.readdirSync(root).filter(name => /^[\w-]+\.(css|js)$/.test(name))]) {
   fs.cpSync(path.join(root, file), path.join(web, file), { recursive: true });
 }
-for (const file of ["android.js", "android.css", "unlock.js"]) {
+for (const file of ["android.js", "android.css", "unlock.js", "index.html"]) {
   fs.copyFileSync(path.join(__dirname, "web", file), path.join(web, file));
 }
 const umd = path.join(__dirname, "node_modules/@supabase/supabase-js/dist/umd");
@@ -27,16 +27,11 @@ write("capacitor.config.json", JSON.stringify({
   plugins: { SystemBars: { insetsHandling: "native", style: "LIGHT" } },
 }));
 write("capacitor.plugins.json", "[]");
-const source = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const scripts = [...source.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
-if (!scripts[0]?.includes("@supabase/supabase-js") || scripts.length !== 5) {
-  throw new Error("Unexpected scripts in index.html. Review the Android asset list.");
+// Keep both shells identical. The live updater replaces page.txt and public
+// assets, never the Android launcher, device integration or Supabase client.
+fs.copyFileSync(path.join(root, "index.html"), path.join(web, "page.txt"));
+fs.copyFileSync(path.join(__dirname, "live.json"), path.join(web, "live.json"));
+const source = fs.readFileSync(path.join(web, "page.txt"), "utf8");
+for (const [, file] of source.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)) {
+  if (!file.includes("@supabase/supabase-js")) fs.accessSync(path.join(web, file.split("?")[0]));
 }
-scripts[0] = "vendor/supabase.js";
-scripts.push("android.js");
-for (const script of scripts) fs.accessSync(path.join(web, script.split("?")[0]));
-const html = source.replace(", viewport-fit=cover", "")
-  .replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="stylesheet" href="android.css">')
-  .replace(/\s*<script src="[^"]+"><\/script>/g, "")
-  .replace("</body>", `<script src="unlock.js" data-scripts="${scripts.join(" ")}"></script>\n</body>`);
-write("public/index.html", html);

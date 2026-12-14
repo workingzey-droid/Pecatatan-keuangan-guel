@@ -26,6 +26,40 @@ public final class GuelAndroid extends Plugin {
         getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).whenUnlocked(call));
     }
 
+    @PluginMethod public void webReady(PluginCall call) {
+        MainActivity app = (MainActivity) getActivity();
+        app.runOnUiThread(() -> {
+            app.webReady();
+            call.resolve();
+        });
+    }
+
+    @PluginMethod public void webFailed(PluginCall call) {
+        MainActivity app = (MainActivity) getActivity();
+        app.runOnUiThread(() -> {
+            call.resolve();
+            app.webFailed();
+        });
+    }
+
+    @PluginMethod public void checkWeb(PluginCall call) {
+        LiveWeb live = ((MainActivity) getActivity()).live;
+        // Capacitor serializes plugin calls. Keep the network off that queue so
+        // unlock, the widget and export remain available on slow connections.
+        new Thread(() -> {
+            try {
+                call.resolve(new JSObject().put("status", live.check()));
+            } catch (Exception unavailable) {
+                call.reject("Pembaruan belum bisa diperiksa.");
+            }
+        }, "guel-live").start();
+    }
+
+    @PluginMethod public void applyWeb(PluginCall call) {
+        MainActivity app = (MainActivity) getActivity();
+        app.runOnUiThread(() -> app.applyWeb(call));
+    }
+
     @PluginMethod public void settings(PluginCall call) {
         Context context = getContext();
         boolean visible = context.getSharedPreferences("widget", Context.MODE_PRIVATE).getBoolean("visible", false);

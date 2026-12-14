@@ -117,7 +117,22 @@ const assert = require("node:assert/strict");
     image.complete && image.naturalWidth > 0 && getComputedStyle(image).objectFit === "cover",
   ));
   assert.equal(await p.locator(".brand-mark use").getAttribute("href"), "assets/lucide.svg?v=6#origami");
+  const scene = p.locator(".scene");
+  assert.ok(await scene.isVisible());
+  await p.waitForFunction(() => [...document.querySelectorAll(".scene img")].every(el => el.naturalWidth));
+  await p.locator("#balanceButton").hover({position:{x:65,y:90}});
+  await p.waitForFunction(() => parseFloat(document.querySelector("#balanceButton").style.getPropertyValue("--x")) < -.4);
+  await p.mouse.move(2, 2);
+  await p.click("#preferences");
+  await p.selectOption("#depth", "photo");
+  assert.ok(await scene.isHidden());
+  await p.selectOption("#depth", "3d");
+  await p.click("#prefsDialog [type=submit]");
+  await p.waitForSelector("#prefsDialog", {state:"hidden"});
   const assertIcons = async () => {
+    // External SVG <use> resolves on the frame following a page swap.
+    await p.waitForFunction(() => Array.from(document.querySelectorAll("svg.glyph"))
+      .filter(el => el.checkVisibility()).every(el => el.querySelector("use")?.getBBox().width > 0), null, { timeout: 2000 });
     const broken = await p.locator("svg.glyph:visible").evaluateAll(icons =>
       icons.filter(icon => {
         const ref = icon.querySelector("use");
@@ -196,6 +211,7 @@ const assert = require("node:assert/strict");
   await nav("reports");
   assert.equal(await menu.evaluate(el => el.inert), true);
   await p.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await p.locator(".crane").evaluate(el => getComputedStyle(el).animationName), "none");
   await nav("history");
   assert.equal(await p.locator("#history").evaluate(el => getComputedStyle(el).animationName), "none");
   assert.equal(await p.locator("nav").evaluate(el => getComputedStyle(el, "::before").transitionDuration), "0s");
@@ -294,7 +310,15 @@ const assert = require("node:assert/strict");
   assert.match(await toast.innerText(), /Pengeluaran tercatat/);
   assert.match(await toast.innerText(), /20.000 · Uji · Tunai/);
   assert.equal(await badge.innerText(), "1");
+  if (process.env.PREVIEW_DIR) {
+    await p.waitForTimeout(400);
+    await p.screenshot({path: process.env.PREVIEW_DIR + "/transaksi-berhasil.png"});
+  }
   await p.locator("#openToast").click();
+  if (process.env.PREVIEW_DIR) {
+    await p.waitForTimeout(400);
+    await p.screenshot({path: process.env.PREVIEW_DIR + "/notifikasi.png"});
+  }
   await assertIcons();
   assert.equal(await alerts.count(), 4);
   assert.equal(await p.locator(".inbox-row[data-unread=true]").count(), 1);

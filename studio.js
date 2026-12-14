@@ -20,7 +20,7 @@
     }
   };
   const prefs = read("preferences", {});
-  for (const id of ["accent", "density", "motion"]) {
+  for (const id of ["accent", "density", "motion", "depth"]) {
     const control = $("#" + id);
     if ([...control.options].some((o) => o.value === prefs?.[id]))
       control.value = prefs[id];
@@ -30,6 +30,51 @@
       write("preferences", { ...read("preferences", {}), [id]: control.value });
     };
   }
+  // Depth runs only on input. No sensors, render loop or layout reads while idle.
+  const card = $("#balanceButton");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame = 0, x = 0, y = 0;
+  function paint() {
+    frame = 0;
+    const scroll = Math.min(1, Math.max(0, window.scrollY / 350));
+    card.style.setProperty("--x", x.toFixed(3));
+    card.style.setProperty("--y", y.toFixed(3));
+    card.style.setProperty("--scroll", scroll.toFixed(3));
+  }
+  function schedule() {
+    if (!frame && !$("#home").hidden && scrollY < 800) frame = requestAnimationFrame(paint);
+  }
+  function reset() {
+    x = y = 0;
+    schedule();
+  }
+  function tilt(event) {
+    if (!event.isPrimary) return;
+    const box = card.getBoundingClientRect();
+    const ratio = (v, len) => Math.min(1, Math.max(-1, 2 * v / len - 1));
+    x = ratio(event.clientX - box.left, box.width);
+    y = ratio(event.clientY - box.top, box.height);
+    schedule();
+  }
+  function enableDepth() {
+    const enabled = !motion.matches && $("#motion").value !== "off" && $("#depth").value === "3d";
+    const listen = enabled ? "addEventListener" : "removeEventListener";
+    for (const type of ["pointerdown", "pointermove"]) card[listen](type, tilt);
+    for (const type of ["pointerleave", "pointercancel", "pointerup", "blur"]) card[listen](type, reset);
+    window[listen]("scroll", schedule, { passive: true });
+    document[listen]("page-change", reset);
+    if (enabled) reset();
+    else {
+      cancelAnimationFrame(frame);
+      frame = x = y = 0;
+      for (const key of ["--scroll", "--x", "--y"]) card.style.removeProperty(key);
+    }
+  }
+  motion.addEventListener("change", enableDepth);
+  $("#motion").addEventListener("change", enableDepth);
+  $("#depth").addEventListener("change", enableDepth);
+  enableDepth();
+
   const house = $("#houseName");
   function displayHouse() {
     const name = house.value.trim() || "Kayla & Ajay";

@@ -9,7 +9,7 @@
   <link rel="icon" href="icon.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/dm-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=guel-icons-7">
+  <link rel="stylesheet" href="style.css?v=guel-depth-1">
 </head>
 <body>
   <a class="skip" href="#content">Langsung ke konten</a>
@@ -64,6 +64,7 @@
   <main class="app">
     <div class="page-intro">
       <div class="title-copy"><h1 id="pageTitle" aria-live="polite">Ringkasan</h1><p id="pageDesc">Kayla &amp; Ajay</p></div>
+      <span class="page-art" aria-hidden="true"></span>
       <small class="date-label"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#calendar-days"/></svg><span id="todayDateLabel"></span></small>
     </div>
     <div id="message" role="status" aria-live="polite"></div>
@@ -74,8 +75,14 @@
 
         <button type="button" class="balance" id="balanceButton" aria-haspopup="dialog" aria-controls="balanceDialog">
           <img class="hero-photo" src="assets/hero.webp" alt="" width="1536" height="865" fetchpriority="high">
+          <span class="scene" aria-hidden="true">
+            <span class="ripples"></span>
+            <img class="crane" src="assets/objects/origami.webp" width="850" height="554" alt="" draggable="false">
+            <img class="coin coin-far" src="assets/objects/coin.webp" width="300" height="300" alt="" draggable="false">
+            <img class="coin coin-near" src="assets/objects/coin.webp" width="300" height="300" alt="" draggable="false">
+          </span>
           <span class="balance-copy">
-            <span class="balance-label">Saldo siap pakai</span>
+            <span class="balance-label"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#wallet-cards"/></svg>Saldo siap pakai</span>
             <strong id="balance">—</strong>
             <span class="hero-caption">Di luar tabungan</span>
             <span class="balance-cta">Rincian dompet <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/lucide.svg?v=6#arrow-up-right"/></svg></span>
@@ -213,6 +220,7 @@
     <label>Nama rumah tangga<input id="houseName" maxlength="48" placeholder="Kayla &amp; Ajay" autocomplete="off"></label>
     <label>Warna aksen<span class="accent-picker"><i aria-hidden="true"></i><select id="accent"><option value="forest">Hijau pinus</option><option value="ocean">Biru laut</option><option value="plum">Plum</option></select></span></label>
     <label>Jarak antarelemen<select id="density"><option value="normal">Lapang</option><option value="compact">Ringkas</option></select></label>
+    <label>Gaya kartu<select id="depth"><option value="3d">Origami 3D</option><option value="photo">Foto klasik</option></select></label>
     <label>Animasi<select id="motion"><option value="system">Ikuti pengaturan perangkat</option><option value="off">Matikan animasi</option></select></label>
     <button type="submit">Selesai</button>
   </form></dialog>
@@ -372,6 +380,6 @@
   <script src="finance.js?v=studio-1"></script>
   <script src="notifications.js?v=6"></script>
   <script src="app.js?v=guel-inbox-6"></script>
-  <script src="studio.js?v=guel-horizon-3"></script>
+  <script src="studio.js?v=guel-depth-1"></script>
 </body>
 </html>

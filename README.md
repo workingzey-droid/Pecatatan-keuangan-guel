@@ -7,13 +7,17 @@ Aplikasi web pencatatan keuangan rumah tangga dengan antarmuka berbahasa Indones
 - **Notifikasi** menampilkan pesan singkat setelah transaksi berhasil disimpan. Ketuk lonceng untuk membuka riwayat dan melihat jumlah yang belum dibaca.
 - **Tabungan & Dompet** mendukung target, setoran, penarikan, dan transfer.
 - **Laporan** menampilkan pemasukan, pengeluaran, selisih, tabungan bersih, komposisi kategori, batas anggaran, dan unduhan CSV untuk bulan terpilih. Transfer tidak menambah pemasukan atau pengeluaran.
-- **Tampilan** menyimpan nama rumah tangga, aksen, kepadatan, dan preferensi gerak pada browser yang digunakan. Pengaturan pengurangan gerak perangkat selalu dihormati.
+- **Tampilan** menyimpan nama rumah tangga, aksen, kepadatan, pilihan kartu **Origami 3D** atau **Foto klasik**, dan preferensi gerak pada browser yang digunakan. Pengaturan pengurangan gerak perangkat selalu dihormati.
+
+## Android dan Live Update
+
+Pasang APK 1.1.0 atau yang lebih baru di atas instalasi lama untuk menerima pembaruan web dari `main`. Setelah membuka kunci, Guel memeriksa perubahan dan menyiapkannya untuk pembukaan berikutnya. Gunakan **Tampilan → Live Update** untuk melihat status atau menerapkan versi yang siap. Perubahan native tetap memerlukan APK. Lihat [panduan Android](android/README.md) untuk cara pengujian, batas akses dan pemulihan.
 
 ## Notifikasi transaksi
 
 Lonceng menampilkan hingga 100 transaksi terbaru, termasuk setoran, penarikan tabungan, dan transfer. Ketuk satu notifikasi untuk menandainya sudah dibaca dan membuka transaksi pada tanggal yang sesuai di Riwayat. Gunakan **Tandai semua dibaca** untuk menghapus angka di lonceng tanpa menghilangkan daftar.
 
-Saat pertama dibuka, transaksi lama dianggap sudah dibaca. Mengedit transaksi memperbarui entri yang sama. Menghapus transaksi juga menghapusnya dari daftar. Selama Guel terlihat di layar, aplikasi memeriksa perubahan setiap 15 detik dan saat kembali ke tab. Pemberitahuan hanya muncul di dalam Guel. Tidak ada notifikasi sistem saat aplikasi ditutup.
+Saat pertama dibuka, transaksi lama dianggap sudah dibaca. Mengedit transaksi memperbarui entri yang sama. Menghapus transaksi juga menghapusnya dari daftar. Selama Guel terlihat di layar, aplikasi memeriksa perubahan setiap 15 detik dan saat kembali ke tab. Di browser, pemberitahuan hanya muncul di dalam Guel. Di Android, pemberitahuan berkala dapat diaktifkan dari **Tampilan → Notifikasi HP**.
 
 ## Penyimpanan
 
