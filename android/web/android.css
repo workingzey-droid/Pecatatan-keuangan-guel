@@ -1,0 +1,26 @@
+body { overscroll-behavior-y: none; }
+.device-options { border-top: 1px solid var(--line); padding-top: 14px; }
+.device-options h3 { font: 700 16px var(--display); letter-spacing: -.03em; margin: 0 0 6px; }
+.device-option {
+  display: grid;
+  grid-template-columns: 22px 1fr 40px;
+  gap: 12px;
+  padding: 12px 0;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+}
+.device-option .glyph { color: var(--pine); }
+.device-option strong { display: block; font: 700 15px var(--display); }
+.device-option small { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; }
+.device-option::after {
+  content: "";
+  width: 40px;
+  height: 24px;
+  background: radial-gradient(circle 9px, white 95%, transparent) 0 0 / 24px 24px no-repeat #91999a;
+  border-radius: 24px;
+  transition: background-color 180ms, background-position 240ms var(--spring);
+}
+.device-option[aria-checked=true]::after { background-color: var(--pine); background-position: 16px 0; }
+.device-option + .device-option { border-top: 1px solid var(--line); }
+#deviceMessage { color: var(--rust); }

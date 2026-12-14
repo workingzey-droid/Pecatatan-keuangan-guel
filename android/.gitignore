@@ -1,0 +1,12 @@
+.gradle/
+local.properties
+**/build/
+node_modules/
+*.jks
+*.p12
+*.keystore
+*.apk
+*.aab
+google-services.json
+.idea/
+*.iml
