@@ -1,4 +1,6 @@
 <resources>
+    <string name="web_updated">Guel sudah diperbarui.</string>
+    <string name="web_recovered">Pembaruan gagal dibuka. Guel kembali ke versi sebelumnya.</string>
     <string name="app_name">Guel</string>
     <string name="widget_name">Saldo Guel</string>
     <string name="widget_description">Lihat saldo terakhir atau ketuk untuk membuka Guel.</string>

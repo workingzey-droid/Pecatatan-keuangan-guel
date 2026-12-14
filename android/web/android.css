@@ -24,3 +24,26 @@ body { overscroll-behavior-y: none; }
 .device-option[aria-checked=true]::after { background-color: var(--pine); background-position: 16px 0; }
 .device-option + .device-option { border-top: 1px solid var(--line); }
 #deviceMessage { color: var(--rust); }
+.web-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.web-update > div { flex: 1 1 156px; }
+.web-update strong { font: 700 15px var(--display); }
+.web-update small { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; }
+#preferences.update-dot { position: relative; }
+#preferences.update-dot::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  background: var(--pine);
+  border: 2px solid white;
+  border-radius: 50%;
+}

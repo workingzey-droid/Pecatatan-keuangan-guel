@@ -37,9 +37,18 @@ const fs = require("node:fs");
       return route.abort();
     });
     await page.addInitScript(() => {
-      const device = window.device = { alerts: false, visible: false, inbox: false };
+      const device = window.device = { alerts: false, visible: false, inbox: false, checks: 0, applies: 0, result: "current" };
       window.Capacitor = {Plugins: {GuelAndroid: {
         whenUnlocked: () => new Promise(resolve => { window.unlockDevice = resolve; }),
+        webReady: async () => { device.started = true; },
+        webFailed: async () => { device.failed = true; },
+        checkWeb: async () => {
+          if (!device.started) throw Error("Not ready");
+          device.checks++;
+          if (device.result === "error") throw Error("offline");
+          return { status: device.result };
+        },
+        applyWeb: async () => { device.applies++; },
         settings: async () => ({alerts: device.alerts, visible: device.visible}),
         openInbox: async () => ({open: device.inbox}),
         snapshot: async data => { if (data.visible !== undefined) device.visible = data.visible; device.last = data; },
@@ -49,12 +58,21 @@ const fs = require("node:fs");
     });
     await page.goto("https://localhost/");
     assert.equal(reads.length, 0, "locked app must not request the ledger");
+    assert.equal(await page.evaluate(() => window.device.checks), 0);
     await page.evaluate(() => window.unlockDevice());
     await page.waitForFunction(() => window.guelBack && window.device.last?.newest);
     assert.deepEqual([...new Set(reads)].sort(), Object.keys(tables).sort());
     assert.match(await page.innerText("#balance"), /250.000/);
     assert.equal(await page.evaluate(() => window.device.last.balance), undefined);
+    await page.waitForFunction(() => window.device.checks === 1);
+    assert.equal(await page.locator(".crane").evaluate(el => el.naturalWidth > 0), true);
     await page.click("#preferences");
+    assert.match(await page.innerText("#webInfo"), /terbaru/);
+    for (const [result, label] of [["error", /terhubung/], ["apk", /APK/], ["rollback", /sebelumnya/]]) {
+      await page.evaluate(value => { window.device.result = value; }, result);
+      await page.click("#webCheck");
+      assert.match(await page.innerText("#webInfo"), label);
+    }
     await page.evaluate(() => { window.device.blocked = true; });
     await page.click("#phoneAlerts");
     assert.match(await page.innerText("#deviceMessage"), /izin/);
@@ -83,8 +101,28 @@ const fs = require("node:fs");
     assert.equal(await page.evaluate(() => window.guelBack()), false);
     await page.evaluate(() => { window.device.inbox = true; dispatchEvent(new Event("guel:resume")); });
     await page.waitForSelector("#notificationDialog[open]");
+    await page.evaluate(() => { window.device.inbox = false; window.guelBack(); });
+    await page.click("#fab");
+    await page.click('[data-new-kind=expense]');
+    await page.fill('#transactionForm [name=amount]', "132000");
+    await page.evaluate(() => { window.device.result = "ready"; dispatchEvent(new Event("online")); });
+    await page.waitForSelector("#preferences.update-dot", {state:"attached"});
+    await page.evaluate(() => dispatchEvent(new Event("guel:resume")));
+    await page.waitForTimeout(80);
+    assert.equal(await page.inputValue('#transactionForm [name=amount]'), "132000");
+    assert.equal(await page.evaluate(() => window.device.applies), 0);
+    await page.evaluate(() => { window.guelBack(); dispatchEvent(new Event("guel:resume")); });
+    await page.waitForFunction(() => window.device.applies === 1);
     assert.deepEqual(errors, []);
-    console.log("Android web assets passed: unlock, reads, alerts, widget, CSV, back and inbox.");
+
+    // A broken web release must not be acknowledged as a successful boot.
+    await page.route("**/studio.js*", route => route.fulfill({contentType:"text/javascript",body:"throw Error('broken update')"}));
+    await page.reload();
+    await page.evaluate(() => window.unlockDevice());
+    await page.waitForFunction(() => window.device.failed);
+    assert.equal(await page.evaluate(() => window.device.started), undefined);
+    assert.deepEqual(errors, ["broken update"]);
+    console.log("Android web assets passed: unlock, reads, alerts, widget, CSV, back, inbox, Live Update and failed startup.");
   } finally {
     await browser.close();
   }

@@ -17,7 +17,12 @@
       <span><strong id="widgetLabel">Tampilkan saldo di widget</strong>
         <small id="widgetInfo">Saldo terakhir akan terlihat di layar utama tanpa membuka Guel.</small></span>
     </button>
-    <p id="deviceMessage" role="status" class="form-hint"></p>`;
+    <p id="deviceMessage" role="status" class="form-hint"></p>
+    <div class="web-update">
+      <div><strong>Live Update</strong>
+        <small id="webInfo" role="status">Tampilan dan fitur web diperbarui otomatis.</small></div>
+      <button type="button" class="secondary" id="webCheck">Cek sekarang</button>
+    </div>`;
   $("#prefsDialog [type=submit]").before(options);
   const alerts = $("#phoneAlerts"), widget = $("#showBalance");
   const status = $("#deviceMessage");
@@ -66,14 +71,69 @@
     readSettings().catch(() => { status.textContent = "Pengaturan HP belum bisa dimuat."; });
   });
 
+  // Stage quietly. Only swap at a new app launch, a safe return to Home,
+  // or an explicit tap. Never reload while a transaction is being entered.
+  const update = $("#webCheck");
+  const info = $("#webInfo");
+  const labels = {
+    ready: "Siap dipakai saat Guel dibuka lagi.",
+    current: "Guel sudah memakai tampilan terbaru.",
+    apk: "Fitur baru membutuhkan APK terbaru dari GitHub Releases.",
+    rollback: "Pembaruan bermasalah. Versi sebelumnya tetap digunakan.",
+    offline: "Belum bisa terhubung. Versi ini tetap bisa dibuka.",
+    busy: "Pemeriksaan lain sedang berlangsung.",
+  };
+  let staged = false, lastCheck = 0;
+  async function checkWeb(manual = false) {
+    if (staged || update.disabled || (!manual && Date.now() - lastCheck < 900000)) return;
+    lastCheck = Date.now();
+    update.disabled = true;
+    info.textContent = "Memeriksa pembaruan…";
+    try {
+      const {status: result} = await native.checkWeb();
+      staged = result === "ready";
+      info.textContent = labels[result] || labels.offline;
+      $("#preferences").classList.toggle("update-dot", staged || result === "apk");
+      if (staged) update.textContent = "Terapkan sekarang";
+    } catch {
+      info.textContent = labels.offline;
+    } finally {
+      update.disabled = false;
+    }
+  }
+
+  async function applyWeb(manual = false) {
+    if (!staged || update.disabled || document.hidden) return;
+    if (!manual && (currentPage !== "home" || document.querySelector("dialog[open], #fab[aria-busy=true], form [type=submit]:disabled")
+        || !$("#fabMenu").inert)) return;
+    update.disabled = true;
+    document.body.inert = true;
+    try {
+      await native.applyWeb();
+    } catch {
+      document.body.inert = false;
+      update.disabled = false;
+      info.textContent = "Belum bisa diterapkan. Buka ulang Guel.";
+    }
+  }
+  update.onclick = () => staged ? applyWeb(true) : checkWeb(true);
+  window.addEventListener("guel:ready", () => {
+    checkWeb();
+    setInterval(() => { if (!document.hidden) checkWeb(); }, 900000);
+  }, { once: true });
+  window.addEventListener("online", () => checkWeb(true));
+
   // A notification can launch a cold process or bring an existing activity back.
-  async function resume() {
+  async function resume(returning = false) {
     await readSettings();
     const launch = await native.openInbox();
     if (launch.open) {
       closeFab();
       document.querySelector("dialog[open]")?.close();
       $("#notificationBell").click();
+    } else if (returning) {
+      if (staged) await applyWeb();
+      else checkWeb();
     }
     if (document.querySelector("#content[aria-busy=false]")) await snapshot();
   }
@@ -84,7 +144,7 @@
       if (!document.hidden && !alerts.disabled) snapshot().catch(() => {});
     }, 0);
   });
-  window.addEventListener("guel:resume", () => resume().catch(() => {}));
+  window.addEventListener("guel:resume", () => resume(true).catch(() => {}));
   window.addEventListener("online", () => refresh());
   resume().catch(() => { status.textContent = "Pengaturan HP belum bisa dimuat."; });
 
