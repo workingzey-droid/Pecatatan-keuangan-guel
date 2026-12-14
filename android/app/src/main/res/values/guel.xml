@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Guel</string>
+    <string name="widget_name">Saldo Guel</string>
+    <string name="widget_description">Lihat saldo terakhir atau ketuk untuk membuka Guel.</string>
+    <string name="lock_name">guel.</string>
+    <string name="lock_message">Verifikasi untuk membuka catatan bersama.</string>
+    <string name="unlock">Buka Guel</string>
+    <string name="unlock_subtitle">Verifikasi dengan kunci layar HP</string>
+    <string name="lock_error">Guel terkunci. Ketuk Buka Guel untuk mencoba lagi.</string>
+    <string name="lock_setup">Aktifkan PIN, pola, atau sandi layar di pengaturan HP untuk membuka Guel.</string>
+    <string name="widget_heading">guel.  /  Saldo siap pakai</string>
+    <string name="widget_hidden">Rp ••••••</string>
+    <string name="widget_open">Ketuk untuk membuka</string>
+    <string name="widget_time">Diperbarui %1$s</string>
+    <color name="forest">#185845</color>
+    <color name="paper">#F7F8F5</color>
+    <style name="GuelTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="colorAccent">@color/forest</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="GuelSplash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/forest</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark</item>
+        <item name="postSplashScreenTheme">@style/GuelTheme</item>
+    </style>
+</resources>

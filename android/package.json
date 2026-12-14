@@ -1,0 +1,11 @@
+{
+  "name": "guel-android",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "prepare:web": "node prepare-web.cjs" },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@supabase/supabase-js": "2.49.4"
+  }
+}

@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="30dp"
+    android:background="@color/paper" android:clickable="true" android:focusable="true">
+    <ImageView android:layout_width="76dp" android:layout_height="76dp"
+        android:src="@drawable/ic_mark" android:background="@drawable/rounded" android:importantForAccessibility="no"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/lock_name" android:letterSpacing="-0.05" android:textSize="42sp"
+        android:textStyle="bold" android:textColor="#182921" android:layout_marginTop="12dp"/>
+    <TextView android:id="@+id/lock_hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/lock_message" android:textColor="#53655D"
+        android:textSize="15sp" android:gravity="center" android:layout_marginTop="6dp"/>
+    <Button android:id="@+id/unlock" android:layout_width="wrap_content" android:layout_height="52dp"
+        android:layout_marginTop="26dp" android:paddingHorizontal="30dp" android:background="@drawable/rounded"
+        android:backgroundTint="@color/forest" android:textColor="#FFFFFF" android:textSize="16sp"
+        android:textAllCaps="false" android:text="@string/unlock"/>
+</LinearLayout>
